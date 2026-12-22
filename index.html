@@ -6,7 +6,8 @@
   <title>TripHisab - Smart Trip Expense & Settlement</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-   <link rel="manifest" href="manifest.json">
+   <link rel="manifest" href="/manifest.json">
+   <meta name="theme-color" content="#0f172a">
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -1668,6 +1669,15 @@
 
     // ============================================================================
     // BOOTSTRAP
+          <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(() => console.log('TripHisab Offline Ready'))
+        .catch((err) => console.log('SW failed:', err));
+    });
+  }
+</script>
     // ============================================================================
     window.addEventListener('DOMContentLoaded', () => {
       applyTheme();
