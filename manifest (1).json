@@ -1,0 +1,11 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "TripHisab",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "TripHisab",
+  "start_url": "/https://rishavkumar-cloud.github.io/TripHisab/",
+  "theme_color": "#ffffff"
+}
