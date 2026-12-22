@@ -907,16 +907,33 @@ function pushAlert(code, targetMemberId, kind, body, fromMemberId, extra={}) {
   });
 }
 
-function fireDeviceNotification(a) {
+async function fireDeviceNotification(a) {
   if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const opts = {
+    body: a.body || "",
+    icon: "icon-192.png",
+    vibrate: [200, 100, 200],
+    tag: a.id || "triphisab-alert",
+    data: { upiUrl: a.upiUrl || "" }
+  };
   try {
-    const n = new Notification(a.title || "TripHisab", { body: a.body });
-    n.onclick = () => {
-      window.focus();
-      if (a.upiUrl) window.location.href = a.upiUrl;
-      else openModal("notifModal");
-    };
+    if ("serviceWorker" in navigator) {
+      const reg = await navigator.serviceWorker.ready;
+      if (reg && reg.showNotification) {
+        await reg.showNotification(a.title || "TripHisab", opts);
+        return;
+      }
+    }
+    new Notification(a.title || "TripHisab", opts);
   } catch {}
+}
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.addEventListener("message", ev => {
+    if (ev.data && ev.data.type === "OPEN_UPI" && ev.data.upiUrl) {
+      window.location.href = ev.data.upiUrl;
+    }
+  });
 }
 
 // Tabs
@@ -987,7 +1004,11 @@ function calculateFinances() {
 
 function buildUpiUrl(upi, name, amount, tripName) {
   if (!upi) return "";
-  return `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(name)}&am=${encodeURIComponent(amount.toFixed(2))}&cu=INR&tn=${encodeURIComponent("TripHisab " + tripName)}`;
+  const qs = `pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(name)}&am=${encodeURIComponent(Number(amount).toFixed(2))}&cu=INR&tn=${encodeURIComponent("TripHisab " + tripName)}`;
+  if (/Android/i.test(navigator.userAgent)) {
+    return `intent://pay?${qs}#Intent;scheme=upi;end`;
+  }
+  return `upi://pay?${qs}`;
 }
 
 function renderTripAll() {
