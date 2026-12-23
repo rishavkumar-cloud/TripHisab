@@ -1,4 +1,4 @@
-const CACHE_NAME = "triphisab-v2";
+const CACHE_NAME = "triphisab-v5";
 const APP_SHELL = [
   "./",
   "./index.html",
