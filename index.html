@@ -2,259 +2,894 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0f172a">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#090e1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>TripHisab</title>
 <link rel="manifest" href="manifest.json">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
   :root {
-    --bg: #0b1120;
-    --card: #131c31;
-    --card2: #1b2640;
-    --border: #273554;
-    --text: #f1f5f9;
+    --bg: #090e1a;
+    --card: #121b2f;
+    --card2: #18233c;
+    --card3: #1f2d4d;
+    --border: rgba(148, 163, 184, 0.16);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #f8fafc;
+    --text-soft: #cbd5e1;
     --muted: #94a3b8;
     --blue: #3b82f6;
+    --sky: #38bdf8;
     --green: #10b981;
-    --red: #ef4444;
+    --red: #f43f5e;
     --amber: #f59e0b;
     --purple: #8b5cf6;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    --radius: 16px;
+    --radius-sm: 11px;
+    --nav-h: 64px;
   }
-  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 84px; }
+
+  * {
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  body {
+    padding-bottom: calc(90px + env(safe-area-inset-bottom));
+    background-image:
+      radial-gradient(circle at 12% 0%, rgba(59, 130, 246, 0.11), transparent 36%),
+      radial-gradient(circle at 90% 10%, rgba(16, 185, 129, 0.09), transparent 34%);
+    background-attachment: fixed;
+  }
+
+  body.in-trip {
+    padding-bottom: calc(140px + env(safe-area-inset-bottom));
+  }
+
   .hidden { display: none !important; }
+  .num { font-variant-numeric: tabular-nums; }
+  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-  /* Header */
+  /* Top Bar */
   .topbar {
-    position: sticky; top: 0; z-index: 30; background: rgba(11,17,32,0.95); backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--border); padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 35;
+    background: rgba(9, 14, 26, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
   }
-  .brand { font-size: 18px; font-weight: 800; letter-spacing: 0.3px; display: flex; align-items: center; gap: 8px; user-select: none; cursor: pointer; }
-  .net-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); display: inline-block; }
-  .net-dot.off { background: var(--amber); }
-  .top-actions { display: flex; gap: 8px; align-items: center; }
+
+  .brand-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    user-select: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    min-width: 0;
+  }
+
+  .brand-logo {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+  }
+
+  .net-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.28);
+    border-radius: 99px;
+    padding: 3px 7px;
+    flex-shrink: 0;
+  }
+  .net-chip.off {
+    color: #fde68a;
+    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(245, 158, 11, 0.35);
+  }
+  .net-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  .top-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+
   .icon-btn {
-    background: var(--card2); border: 1px solid var(--border); color: var(--text);
-    border-radius: 10px; padding: 7px 11px; font-size: 13px; font-weight: 700; cursor: pointer; position: relative;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 11px;
+    height: 36px;
+    min-width: 36px;
+    padding: 0 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: transform 0.12s ease;
+    width: auto;
+    margin: 0;
   }
+  .icon-btn:active { transform: scale(0.94); }
+  .icon-btn svg { width: 17px; height: 17px; }
+
   .badge {
-    position: absolute; top: -5px; right: -5px; background: var(--red); color: #fff;
-    font-size: 10px; font-weight: 800; min-width: 18px; height: 18px; border-radius: 99px;
-    display: flex; align-items: center; justify-content: center; padding: 0 4px;
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: var(--red);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 99px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    border: 2px solid var(--bg);
   }
 
+  /* Layout */
   .wrap { max-width: 560px; margin: 0 auto; padding: 14px; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-  .card-title { font-size: 15px; font-weight: 700; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; }
-  .sub { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
 
-  label { display: block; font-size: 12px; color: #cbd5e1; margin: 10px 0 5px; font-weight: 600; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sub { font-size: 12.5px; color: var(--muted); margin: 0 0 10px; line-height: 1.45; }
+
+  /* Form Elements */
+  label { display: block; font-size: 12px; color: var(--text-soft); margin: 12px 0 5px; font-weight: 600; }
+
   input, select, textarea {
-    width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border);
-    background: #0b1222; color: #fff; font-size: 15px; outline: none;
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: #091020;
+    color: #fff;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    appearance: none;
+    -webkit-appearance: none;
   }
-  input:focus, select:focus { border-color: var(--blue); }
 
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 32px;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--sky);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+  }
+
+  .pwd-wrap { position: relative; }
+  .pwd-wrap input { padding-right: 46px; }
+  .pwd-eye {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Buttons */
   button, a.btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 14px; font-weight: 700;
-    cursor: pointer; text-decoration: none; color: #fff; margin-top: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    color: #fff;
+    margin-top: 8px;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+    touch-action: manipulation;
   }
-  .btn-blue { background: var(--blue); }
-  .btn-green { background: var(--green); }
-  .btn-red { background: var(--red); }
-  .btn-amber { background: var(--amber); color: #111827; }
-  .btn-purple { background: var(--purple); }
-  .btn-ghost { background: var(--card2); border: 1px solid var(--border); color: var(--text); }
-  .btn-sm { padding: 7px 10px; font-size: 12px; width: auto; margin-top: 0; }
-  .row { display: flex; gap: 8px; align-items: center; }
-  .row > * { flex: 1; }
+  button:active, a.btn:active { transform: scale(0.975); }
+  button:disabled { opacity: 0.6; cursor: not-allowed; }
 
+  .btn-blue { background: linear-gradient(135deg, #3b82f6, #2563eb); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); }
+  .btn-green { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25); }
+  .btn-red { background: linear-gradient(135deg, #f43f5e, #e11d48); }
+  .btn-amber { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #111827; }
+  .btn-purple { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+  .btn-ghost { background: var(--card2); border: 1px solid var(--border-strong); color: var(--text); }
+  .btn-soft-red { background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.35); color: #fda4af; }
+  .btn-sm { min-height: 34px; padding: 6px 11px; font-size: 12px; width: auto; margin-top: 0; border-radius: 9px; }
+
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row > * { flex: 1; min-width: 0; }
+  .row-fixed { display: flex; gap: 8px; align-items: stretch; }
+
+  /* Pills */
   .pill {
-    display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700;
-    background: var(--card2); border: 1px solid var(--border); color: #cbd5e1;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--card3);
+    border: 1px solid var(--border);
+    color: var(--text-soft);
+    white-space: nowrap;
   }
-  .pill.green { background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.45); color: #6ee7b7; }
-  .pill.red { background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
-  .pill.amber { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.45); color: #fde68a; }
-  .pill.blue { background: rgba(59,130,246,0.16); border-color: rgba(59,130,246,0.45); color: #93c5fd; }
+  .pill.green { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+  .pill.red { background: rgba(244, 63, 94, 0.15); border-color: rgba(244, 63, 94, 0.4); color: #fda4af; }
+  .pill.amber { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.4); color: #fde68a; }
+  .pill.blue { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.38); color: #7dd3fc; }
+  .pill.purple { background: rgba(139, 92, 246, 0.15); border-color: rgba(139, 92, 246, 0.4); color: #c4b5fd; }
 
   .banner {
-    padding: 9px 12px; border-radius: 10px; font-size: 12px; margin-bottom: 10px;
-    background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.4); color: #fde68a;
+    padding: 9px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    margin-bottom: 10px;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.36);
+    color: #fde68a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
 
-  /* Summary Grid */
-  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-  .stat-box { background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 11px; }
-  .stat-lbl { font-size: 11px; color: var(--muted); }
-  .stat-val { font-size: 20px; font-weight: 800; margin-top: 3px; }
-
-  /* Tabs */
-  .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; }
-  .tab {
-    flex: 1; white-space: nowrap; padding: 9px 10px; border-radius: 10px; font-size: 12px; font-weight: 700;
-    background: var(--card); border: 1px solid var(--border); color: var(--muted); text-align: center; cursor: pointer;
+  /* Lock Screen */
+  .lock-card {
+    margin-top: 28px;
+    padding: 26px 20px 22px;
+    text-align: center;
+    border: 1px solid var(--border-strong);
+    background: linear-gradient(180deg, rgba(18, 27, 47, 0.98) 0%, rgba(12, 18, 33, 0.98) 100%);
+    box-shadow: var(--shadow);
   }
-  .tab.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .lock-badge {
+    width: 66px;
+    height: 66px;
+    border-radius: 20px;
+    margin: 0 auto 14px;
+    background: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 28px rgba(16, 185, 129, 0.30);
+    cursor: pointer;
+    user-select: none;
+  }
+  .lock-err {
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: #fda4af;
+    background: rgba(244, 63, 94, 0.12);
+    border: 1px solid rgba(244, 63, 94, 0.35);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-7px); }
+    40%, 80% { transform: translateX(7px); }
+  }
+  .shake { animation: shake 0.32s ease; }
+
+  /* Home Hero & Trip Cards */
+  .home-hero {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.16) 0%, rgba(59, 130, 246, 0.16) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .trip-card {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px;
+    margin-bottom: 9px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.15s ease;
+  }
+  .trip-card:active { transform: scale(0.985); border-color: var(--sky); }
+  .trip-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 800;
+    color: #fff;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #3b82f6, #10b981);
+  }
+  .trip-info { flex: 1; min-width: 0; }
+  .trip-name { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+  .trip-meta { font-size: 11.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  .onboard-steps { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .onboard-step {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    color: var(--text-soft);
+  }
+  .step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 99px;
+    background: rgba(56, 189, 248, 0.16);
+    color: #7dd3fc;
+    font-weight: 800;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* Trip Hero Balance Card */
+  .hero-dash {
+    background: linear-gradient(145deg, #132240 0%, #0f1b33 60%, #102a2e 100%);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 18px;
+    padding: 15px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .hero-title { font-size: 19px; font-weight: 800; letter-spacing: -0.2px; }
+  .hero-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .copy-chip { cursor: pointer; }
+  .copy-chip:active { opacity: 0.75; }
+
+  /* Currency Segmented Switch */
+  .cur-switch {
+    display: inline-flex;
+    background: rgba(9, 14, 26, 0.72);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .cur-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 5px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+    width: auto;
+    min-height: auto;
+    margin: 0;
+  }
+  .cur-btn.active {
+    background: var(--blue);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35);
+  }
+
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat-box {
+    background: rgba(9, 14, 26, 0.52);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 11px 12px;
+  }
+  .stat-lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .stat-val { font-size: 21px; font-weight: 800; margin-top: 3px; }
+  .stat-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+
+  /* Category Chips */
+  .chip-scroll {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+    scrollbar-width: none;
+  }
+  .chip-scroll::-webkit-scrollbar { display: none; }
+  .cat-chip {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text-soft);
+    border-radius: 99px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    width: auto;
+    min-height: auto;
+    margin: 0;
+  }
+  .cat-chip.active { background: var(--blue); border-color: var(--blue); color: #fff; }
 
   /* List Items */
   .item {
-    background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 11px; margin-bottom: 8px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 9px;
+  }
+  .item-flex { display: flex; gap: 10px; align-items: flex-start; }
+  .cat-ico {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: rgba(59, 130, 246, 0.14);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
   }
   .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-  .item-title { font-size: 14px; font-weight: 700; }
-  .item-amt { font-size: 16px; font-weight: 800; color: #93c5fd; white-space: nowrap; }
-  .item-meta { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
-  .item-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .item-title { font-size: 14px; font-weight: 700; line-height: 1.3; }
+  .item-amt-col { text-align: right; flex-shrink: 0; }
+  .item-amt { font-size: 16px; font-weight: 800; color: #7dd3fc; white-space: nowrap; }
+  .item-amt-sub { font-size: 10.5px; color: var(--muted); white-space: nowrap; margin-top: 2px; }
+  .item-meta { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+  .item-actions { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
 
-  /* Split checkboxes */
+  .fx-preview {
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.30);
+    border-radius: 9px;
+    padding: 7px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .fx-warn {
+    font-size: 11.5px;
+    color: #fde68a;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+  }
+
+  /* Split Checkboxes */
   .chk-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
   .chk-item {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    background: #0b1222; border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #091020;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 13px;
   }
-  .chk-left { display: flex; align-items: center; gap: 8px; }
-  .chk-left input[type="checkbox"] { width: 18px; height: 18px; margin: 0; }
-  .chk-custom-amt { width: 92px !important; padding: 6px 8px !important; font-size: 13px !important; }
+  .chk-left { display: flex; align-items: center; gap: 9px; }
+  .chk-left input[type="checkbox"] {
+    width: 19px;
+    height: 19px;
+    margin: 0;
+    appearance: auto;
+    -webkit-appearance: checkbox;
+    accent-color: var(--green);
+  }
+  .chk-custom-amt { width: 102px !important; padding: 7px 9px !important; font-size: 13.5px !important; text-align: right; }
 
-  /* Modal */
+  /* Bottom App Navigation Bar */
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 38;
+    height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: rgba(11, 17, 32, 0.96);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 6px 4px;
+    cursor: pointer;
+    width: auto;
+    min-height: auto;
+    margin: 0;
+  }
+  .nav-item svg { width: 21px; height: 21px; }
+  .nav-item.active { color: var(--sky); }
+
+  /* Floating Action Button */
+  .fab {
+    position: fixed;
+    bottom: calc(var(--nav-h) + 14px + env(safe-area-inset-bottom));
+    right: 16px;
+    z-index: 40;
+    width: auto;
+    min-height: 48px;
+    padding: 0 20px;
+    border-radius: 99px;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    box-shadow: 0 10px 26px rgba(16, 185, 129, 0.42);
+    margin: 0;
+  }
+
+  /* Modals */
   .modal-bg {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 60;
-    display: flex; align-items: flex-end; justify-content: center; padding: 10px;
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 7, 18, 0.78);
+    backdrop-filter: blur(3px);
+    z-index: 60;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 8px;
   }
+  .modal-bg.center { align-items: center; }
   .modal {
-    width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto;
-    background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+    width: 100%;
+    max-width: 540px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+    padding: 14px 16px calc(18px + env(safe-area-inset-bottom));
+    box-shadow: var(--shadow);
   }
-  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  .modal-head h3 { margin: 0; font-size: 16px; }
+  .sheet-handle {
+    width: 40px;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(148, 163, 184, 0.35);
+    margin: 0 auto 12px;
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .modal-head h3 { margin: 0; font-size: 16.5px; font-weight: 800; }
+
+  /* Admin Sub-Tabs */
+  .seg-tabs {
+    display: flex;
+    gap: 5px;
+    background: #091020;
+    padding: 4px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .seg-tab {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    width: auto;
+    min-height: auto;
+    margin: 0;
+  }
+  .seg-tab.active { background: var(--purple); color: #fff; }
 
   /* Toast */
   .toast {
-    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 90;
-    background: #1e293b; border: 1px solid var(--blue); color: #fff; padding: 10px 16px;
-    border-radius: 99px; font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
-    max-width: 92vw; text-align: center;
+    position: fixed;
+    top: calc(64px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 95;
+    background: #1e293b;
+    border: 1px solid var(--sky);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    max-width: 92vw;
+    text-align: center;
+  }
+  .toast.ok { border-color: var(--green); }
+  .toast.err { border-color: var(--red); }
+
+  .empty-box {
+    text-align: center;
+    padding: 22px 14px;
+    color: var(--muted);
+    font-size: 13px;
+    background: var(--card2);
+    border: 1px dashed var(--border-strong);
+    border-radius: 14px;
   }
 
-  /* Floating Add Button */
-  .fab {
-    position: fixed; bottom: 18px; right: 18px; z-index: 40; width: auto;
-    padding: 13px 18px; border-radius: 99px; background: var(--green); color: #fff;
-    font-size: 14px; font-weight: 800; box-shadow: 0 8px 20px rgba(16,185,129,0.35); margin: 0;
-  }
+  .divider { height: 1px; background: var(--border); margin: 12px 0; }
 </style>
 </head>
 <body>
 
 <!-- TOP BAR -->
-<div class="topbar">
-  <div class="brand" id="brandTap" title="TripHisab">
-    <span id="netDot" class="net-dot"></span>
-    <span>TripHisab</span>
+<header class="topbar">
+  <div class="brand-wrap">
+    <button id="homeNavBtn" class="icon-btn hidden" type="button" title="All Trips" aria-label="Back to trips">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="brand" id="brandTap" title="TripHisab">
+      <span class="brand-logo" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-1"/>
+          <path d="M16 12h5v4h-5a2 2 0 0 1 0-4z"/>
+        </svg>
+      </span>
+      <span class="truncate">TripHisab</span>
+    </div>
+    <span id="netChip" class="net-chip"><span class="net-dot"></span><span id="netLabel">Live</span></span>
   </div>
-  <div class="top-actions" id="topActions">
-    <button id="homeNavBtn" class="icon-btn hidden" type="button">Trips</button>
-    <button id="notifBtn" class="icon-btn hidden" type="button">Alerts <span id="notifBadge" class="badge hidden">0</span></button>
-    <button id="supportBtn" class="icon-btn" type="button">Support</button>
+
+  <div class="top-actions">
+    <button id="tripSettingsBtn" class="icon-btn hidden" type="button" title="Trip Settings" aria-label="Trip Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+    <button id="notifBtn" class="icon-btn hidden" type="button" title="Alerts" aria-label="Notifications">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span id="notifBadge" class="badge hidden">0</span>
+    </button>
+    <button id="lockNowBtn" class="icon-btn hidden" type="button" title="Lock App" aria-label="Lock App">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </button>
+    <button id="supportBtn" class="icon-btn" type="button" title="Help & Support" aria-label="Help">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    </button>
   </div>
-</div>
+</header>
 
 <!-- OFFLINE NOTICE -->
 <div class="wrap" style="padding-bottom:0;">
-  <div id="offlineBanner" class="banner hidden">Offline Mode: Bina internet ke entry ho rahi hai — net aate hi auto-sync ho jayega.</div>
+  <div id="offlineBanner" class="banner hidden">
+    <span>⚡</span>
+    <span><b>Offline Mode:</b> Bina internet ke kharch save ho rahe hain — net aate hi auto-sync ho jayega.</span>
+  </div>
 </div>
 
 <!-- 1. DAILY PASSWORD LOCK SCREEN -->
-<div id="lockView" class="wrap" style="margin-top:34px;">
-  <div class="card">
-    <h2 style="margin:0 0 6px; text-align:center;">TripHisab Unlock</h2>
-    <p class="sub" style="text-align:center;">Din mein sirf 1 baar password daalna hoga</p>
-    <label>Daily Access Password</label>
-    <input id="dailyPwdInput" type="password" placeholder="Password daalo" autocomplete="off">
-    <button id="unlockBtn" class="btn-blue" type="button">Unlock App</button>
-    <div id="lockErr" class="sub" style="color:#fca5a5; margin-top:8px; text-align:center;"></div>
-  </div>
-</div>
-
-<!-- 2. HOME SCREEN (PRIVATE DEVICE TRIPS ONLY) -->
-<div id="homeView" class="wrap hidden">
-  <div class="card">
-    <div class="card-title">
-      <span>Mere Trips</span>
-      <span class="pill blue">Private Room Mode</span>
+<main id="lockView" class="wrap">
+  <div class="card lock-card" id="lockCard">
+    <div class="lock-badge" id="lockLogoTap" aria-hidden="true">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-1"/>
+        <path d="M16 12h5v4h-5a2 2 0 0 1 0-4z"/>
+      </svg>
     </div>
-    <p class="sub">Yahan sirf wahi trips dikhenge jo tumne banaye ya Room Code se join kiye hain.</p>
-    <div id="myTripsList"></div>
-    <div class="row" style="margin-top:10px;">
-      <button id="openCreateBtn" class="btn-green" type="button">+ Naya Trip Banao</button>
-      <button id="openJoinBtn" class="btn-blue" type="button">Code se Join Karo</button>
+    <h1 style="margin:0 0 5px; font-size:23px; font-weight:800;">TripHisab</h1>
+    <p class="sub" style="margin-bottom:14px;">Group trip kharch &amp; instant settlement<br>Din mein sirf 1 baar unlock karna hoga</p>
+    <label for="dailyPwdInput" style="text-align:left; margin-top:4px;">Daily Access Password</label>
+    <div class="pwd-wrap">
+      <input id="dailyPwdInput" type="password" inputmode="text" placeholder="Password daalo" autocomplete="off">
+      <button id="toggleDailyEye" class="pwd-eye" type="button" aria-label="Show password">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
     </div>
+    <button id="unlockBtn" class="btn-blue" type="button" style="margin-top:12px;">Unlock App</button>
+    <div id="lockErr" class="lock-err hidden"></div>
+    <p class="sub" style="margin:14px 0 0; font-size:11px;">Safe &amp; Private • INR (₹) &amp; NPR (रू) Supported</p>
   </div>
-</div>
+</main>
 
-<!-- 3. ACTIVE TRIP DASHBOARD -->
-<div id="tripView" class="wrap hidden">
-  <div class="card" style="padding:12px;">
+<!-- 2. HOME SCREEN -->
+<main id="homeView" class="wrap hidden">
+  <div class="home-hero">
     <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
       <div>
-        <div id="tripNameHead" style="font-size:18px; font-weight:800;"></div>
-        <div style="margin-top:4px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-          <span id="tripCodePill" class="pill blue"></span>
+        <div style="font-size:19px; font-weight:800;">Mere Trips</div>
+        <div class="sub" style="margin:3px 0 0; color:#cbd5e1;">Sirf aapke banaye ya Room Code se join kiye trips yahan dikhenge.</div>
+      </div>
+      <span class="pill blue">Private</span>
+    </div>
+    <div class="row" style="margin-top:12px;">
+      <button id="openCreateBtn" class="btn-green" type="button" style="margin-top:0;">+ Naya Trip</button>
+      <button id="openJoinBtn" class="btn-blue" type="button" style="margin-top:0;">Code se Join</button>
+    </div>
+  </div>
+
+  <div id="homeSearchWrap" class="hidden" style="margin-bottom:10px;">
+    <input id="homeSearchInput" type="search" placeholder="Trip ya room code search karo...">
+  </div>
+
+  <div id="myTripsList"></div>
+</main>
+
+<!-- 3. ACTIVE TRIP DASHBOARD -->
+<main id="tripView" class="wrap hidden">
+  <section class="hero-dash">
+    <div class="hero-top">
+      <div style="min-width:0;">
+        <div id="tripNameHead" class="hero-title truncate"></div>
+        <div class="hero-chips">
+          <span id="tripCodePill" class="pill blue copy-chip" title="Tap to copy room code"></span>
           <span id="tripUserPill" class="pill green"></span>
+          <span id="tripRatePill" class="pill purple copy-chip" title="Tap to edit exchange rate"></span>
           <span id="tripStatusPill" class="pill amber hidden">Completed</span>
         </div>
       </div>
-      <button id="copyCodeBtn" class="btn-ghost btn-sm" type="button">Copy Code</button>
+      <div class="cur-switch" role="group" aria-label="Bill Display Currency">
+        <button type="button" class="cur-btn active" data-cur="INR">₹ INR</button>
+        <button type="button" class="cur-btn" data-cur="NPR">रू NPR</button>
+      </div>
     </div>
-  </div>
 
-  <div class="stat-grid">
-    <div class="stat-box">
-      <div class="stat-lbl">Total Trip Kharch</div>
-      <div id="statTotal" class="stat-val">₹0</div>
+    <div class="stat-grid">
+      <div class="stat-box">
+        <div class="stat-lbl">Total Trip Kharch</div>
+        <div id="statTotal" class="stat-val num">₹0</div>
+        <div id="statTotalSub" class="stat-sub num"></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-lbl">Mera Net Hisab</div>
+        <div id="statMyNet" class="stat-val num">₹0</div>
+        <div id="statMyNetSub" class="stat-sub">Barabar hai</div>
+      </div>
     </div>
-    <div class="stat-box">
-      <div class="stat-lbl">Mera Net Hisab</div>
-      <div id="statMyNet" class="stat-val">₹0</div>
-    </div>
-  </div>
-
-  <div class="tabs">
-    <div class="tab active" data-tab="expenses">Kharch</div>
-    <div class="tab" data-tab="settle">Hisab</div>
-    <div class="tab" data-tab="members">Dost</div>
-    <div class="tab" data-tab="history">History</div>
-  </div>
+  </section>
 
   <!-- TAB: EXPENSES -->
-  <div id="tabExpenses">
-    <div class="row" style="margin-bottom:10px;">
-      <select id="catFilter">
-        <option value="ALL">Sabhi Categories</option>
-        <option value="Food">Food / Chai</option>
-        <option value="Travel">Travel / Ticket</option>
-        <option value="Hotel">Hotel / Stay</option>
-        <option value="Shopping">Shopping</option>
-        <option value="Other">Other</option>
-      </select>
-      <button id="shareSummaryBtn" class="btn-ghost btn-sm" style="height:42px;" type="button">WhatsApp Summary</button>
+  <section id="tabExpenses">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+      <span style="font-size:13px; font-weight:700; color:var(--text-soft);">Category Filter</span>
+      <button id="shareSummaryBtn" class="btn-ghost btn-sm" type="button">📤 WhatsApp Summary</button>
     </div>
-    <div id="catSummaryBar" class="card" style="padding:10px; font-size:12px;"></div>
+    <div id="catChipBar" class="chip-scroll">
+      <button type="button" class="cat-chip active" data-cat="ALL">All</button>
+      <button type="button" class="cat-chip" data-cat="Food">🍽️ Food</button>
+      <button type="button" class="cat-chip" data-cat="Travel">🚌 Travel</button>
+      <button type="button" class="cat-chip" data-cat="Hotel">🏨 Hotel</button>
+      <button type="button" class="cat-chip" data-cat="Shopping">🛍️ Shop</button>
+      <button type="button" class="cat-chip" data-cat="Other">🧾 Other</button>
+    </div>
+    <div id="catSummaryBar" class="card" style="padding:10px 12px; font-size:12px;"></div>
     <div id="expensesList"></div>
-  </div>
+  </section>
 
   <!-- TAB: SETTLEMENT -->
-  <div id="tabSettle" class="hidden">
+  <section id="tabSettle" class="hidden">
+    <div id="nprUpiNote" class="fx-warn hidden">
+      💡 <b>Bill NPR (रू) mein dikh raha hai.</b> Safety ke liye <b>Pay (UPI)</b> button hamesha converted <b>INR (₹)</b> amount hi bhejega.
+    </div>
     <div class="card">
       <div class="card-title">
         <span>Final Settlement</span>
         <button id="tripCompleteBtn" class="btn-purple btn-sm" type="button">Trip Complete</button>
       </div>
-      <p class="sub">Trip Complete dabate hi sabhi pending dosto ko exact amount + UPI payment alert chala jayega.</p>
+      <p class="sub">Kaun kisko kitna dega — sabse kam transactions mein calculated. <b>Trip Complete</b> dabane par sabhi pending dosto ko payment alert chala jayega.</p>
       <div id="settlementsList"></div>
     </div>
 
@@ -262,10 +897,10 @@
       <div class="card-title"><span>Sabka Individual Balance</span></div>
       <div id="balancesList"></div>
     </div>
-  </div>
+  </section>
 
   <!-- TAB: MEMBERS -->
-  <div id="tabMembers" class="hidden">
+  <section id="tabMembers" class="hidden">
     <div class="card">
       <div class="card-title">
         <span>Trip ke Dost</span>
@@ -274,60 +909,113 @@
       <div id="membersList"></div>
     </div>
 
-    <div class="card" style="border-color:rgba(239,68,68,0.45);">
-      <div class="card-title" style="color:#fca5a5;"><span>Trip Delete / Leave Karo</span></div>
-      <p class="sub">Tumhare delete karne par yeh sirf tumhare phone se hatega — baaki dosto ke paas zinda rahega (tum dubara rejoin bhi kar sakte ho). Jab sabhi dost delete kar denge tab trip permanently hat kar Support Recovery Vault mein chala jayega.</p>
+    <div class="card">
+      <div class="card-title"><span>Trip Currency &amp; Settings</span></div>
+      <p class="sub">Multi-currency trips (India + Nepal) ke liye <b>INR ↔ NPR</b> rate aur default currency yahan se set karo.</p>
+      <button id="openSettingsFromTabBtn" class="btn-ghost" type="button" style="margin-top:0;">⚙️ Trip Settings &amp; Exchange Rate</button>
+    </div>
+
+    <div class="card" style="border-color:rgba(244,63,94,0.38);">
+      <div class="card-title" style="color:#fda4af;"><span>Trip Delete / Leave Karo</span></div>
+      <p class="sub">Aapke delete karne par yeh aapke phone se hat jayega. Jab <b>sabhi dost</b> delete kar denge tab room code se join band ho jayega aur trip Admin Recovery Vault mein archive ho jayega.</p>
       <button id="deleteMyTripBtn" class="btn-red" type="button">Mere Phone se Trip Delete Karo</button>
     </div>
-  </div>
+  </section>
 
-  <!-- TAB: TAMPER-PROOF HISTORY -->
-  <div id="tabHistory" class="hidden">
+  <!-- TAB: HISTORY -->
+  <section id="tabHistory" class="hidden">
     <div class="card">
       <div class="card-title">
         <span>Tamper-Proof History Log</span>
-        <span class="pill amber">Locked</span>
+        <span class="pill amber">🔒 Locked</span>
       </div>
-      <p class="sub">Har add, edit, delete aur member action yahan permanent save hota hai — koi bhi isse mita nahi sakta.</p>
+      <p class="sub">Har add, edit, delete, currency change aur member action yahan permanent save hota hai.</p>
       <div id="historyList"></div>
     </div>
-  </div>
+  </section>
+</main>
 
-  <button id="fabAddExp" class="fab" type="button">+ Kharch Jodo</button>
-</div>
+<!-- BOTTOM NAVIGATION -->
+<nav id="bottomNav" class="bottom-nav hidden" aria-label="Trip sections">
+  <button type="button" class="nav-item active" data-tab="expenses">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+    <span>Kharch</span>
+  </button>
+  <button type="button" class="nav-item" data-tab="settle">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+    <span>Hisab</span>
+  </button>
+  <button type="button" class="nav-item" data-tab="members">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    <span>Dost</span>
+  </button>
+  <button type="button" class="nav-item" data-tab="history">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    <span>History</span>
+  </button>
+</nav>
+
+<button id="fabAddExp" class="fab hidden" type="button">+ Kharch Jodo</button>
 
 <!-- MODAL: CREATE TRIP -->
 <div id="createModal" class="modal-bg hidden">
   <div class="modal">
+    <div class="sheet-handle"></div>
     <div class="modal-head">
       <h3>Naya Trip Banao</h3>
       <button class="btn-ghost btn-sm" onclick="closeModal('createModal')" type="button">Close</button>
     </div>
     <label>Trip ka Naam</label>
-    <input id="newTripName" type="text" placeholder="Jaise: India to Nepal Trip">
-    <label>Tumhara Naam (Admin/Creator)</label>
-    <input id="creatorName" type="text" placeholder="Apna naam likho">
-    <label>Tumhari UPI ID (Optional)</label>
-    <input id="creatorUpi" type="text" placeholder="jaise: rishu@okaxis (khaali bhi chhod sakte ho)">
+    <input id="newTripName" type="text" placeholder="Jaise: Kathmandu &amp; Muktinath Trip">
+    <div class="row">
+      <div>
+        <label>Aapka Naam (Creator)</label>
+        <input id="creatorName" type="text" placeholder="Apna naam">
+      </div>
+      <div>
+        <label>UPI ID (Optional)</label>
+        <input id="creatorUpi" type="text" placeholder="name@okaxis">
+      </div>
+    </div>
 
-    <label>Baaki Dost Jodo (Optional UPI ke saath)</label>
+    <div class="card" style="background:var(--card2); margin:12px 0 4px; padding:11px;">
+      <div style="font-size:12.5px; font-weight:700; color:#7dd3fc;">💱 Currency Setup (INR ₹ + NPR रू)</div>
+      <div class="row">
+        <div>
+          <label style="margin-top:7px;">Default Kharch Currency</label>
+          <select id="newDefaultCurrency">
+            <option value="INR">INR (₹ Indian Rupee)</option>
+            <option value="NPR">NPR (रू Nepali Rupee)</option>
+          </select>
+        </div>
+        <div>
+          <label style="margin-top:7px;">1 INR = ? NPR</label>
+          <input id="newNprRate" type="number" step="0.01" inputmode="decimal" value="1.60" placeholder="1.60">
+        </div>
+      </div>
+    </div>
+
+    <label>Baaki Dost Jodo (Optional)</label>
     <div id="newFriendsWrap"></div>
     <button id="addFriendRowBtn" class="btn-ghost" type="button">+ Ek Aur Dost Add Karo</button>
 
-    <button id="submitCreateTripBtn" class="btn-green" type="button">Trip Room Create Karo</button>
+    <button id="submitCreateTripBtn" class="btn-green" type="button" style="margin-top:12px;">Trip Room Create Karo</button>
   </div>
 </div>
 
 <!-- MODAL: JOIN TRIP -->
 <div id="joinModal" class="modal-bg hidden">
   <div class="modal">
+    <div class="sheet-handle"></div>
     <div class="modal-head">
       <h3>Room Code se Join Karo</h3>
       <button class="btn-ghost btn-sm" onclick="closeModal('joinModal')" type="button">Close</button>
     </div>
     <label>Trip Room Code</label>
-    <input id="joinCodeInput" type="text" placeholder="Jaise: NEPAL-4829" style="text-transform:uppercase;">
+    <input id="joinCodeInput" type="text" placeholder="Jaise: NEPAL-4829" style="text-transform:uppercase; font-weight:800; letter-spacing:1px;">
     <button id="findTripBtn" class="btn-blue" type="button">Room Dhundho</button>
+
+    <div id="joinErrBox" class="lock-err hidden"></div>
 
     <div id="joinPickArea" class="hidden" style="margin-top:12px;">
       <div id="joinTripPreview" class="pill green" style="margin-bottom:8px;"></div>
@@ -347,23 +1035,43 @@
 <!-- MODAL: ADD / EDIT EXPENSE -->
 <div id="expModal" class="modal-bg hidden">
   <div class="modal">
+    <div class="sheet-handle"></div>
     <div class="modal-head">
       <h3 id="expModalTitle">Naya Kharch Jodo</h3>
       <button class="btn-ghost btn-sm" onclick="closeModal('expModal')" type="button">Close</button>
     </div>
-    <label>Amount (₹)</label>
-    <input id="expAmount" type="number" inputmode="decimal" placeholder="Jaise: 450">
+
+    <label>Amount &amp; Currency</label>
+    <div class="row-fixed">
+      <input id="expAmount" type="number" step="0.01" inputmode="decimal" placeholder="0.00" class="num" style="flex:1.6; font-size:20px; font-weight:800;">
+      <select id="expCurrency" style="flex:1; font-weight:800;">
+        <option value="INR">₹ INR</option>
+        <option value="NPR">रू NPR</option>
+      </select>
+    </div>
+
+    <div id="expFxPreview" class="fx-preview hidden">
+      <span id="expFxText" class="num"></span>
+      <button type="button" id="toggleExpRateOverride" class="btn-ghost btn-sm" style="min-height:26px; padding:2px 8px; font-size:11px;">Rate Edit</button>
+    </div>
+
+    <div id="expRateOverrideBox" class="hidden" style="margin-top:6px;">
+      <label style="margin-top:4px;">Sirf is kharch ke liye Rate (1 INR = ? NPR)</label>
+      <input id="expCustomRate" type="number" step="0.01" inputmode="decimal" placeholder="1.60">
+    </div>
+
     <label>Kya Kharch Hua (Description)</label>
-    <input id="expTitle" type="text" placeholder="Jaise: Lunch, Bus Ticket, Hotel">
+    <input id="expTitle" type="text" placeholder="Jaise: Momos, Bus Ticket, Hotel, SIM">
+
     <div class="row">
       <div>
         <label>Category</label>
         <select id="expCat">
-          <option value="Food">Food / Chai</option>
-          <option value="Travel">Travel / Ticket</option>
-          <option value="Hotel">Hotel / Stay</option>
-          <option value="Shopping">Shopping</option>
-          <option value="Other">Other</option>
+          <option value="Food">🍽️ Food / Chai</option>
+          <option value="Travel">🚌 Travel / Ticket</option>
+          <option value="Hotel">🏨 Hotel / Stay</option>
+          <option value="Shopping">🛍️ Shopping</option>
+          <option value="Other">🧾 Other</option>
         </select>
       </div>
       <div>
@@ -371,10 +1079,11 @@
         <select id="expPaidBy"></select>
       </div>
     </div>
+
     <label>Split Mode</label>
     <select id="expSplitMode">
-      <option value="equal">Sab Active Dosto mein Barabar (Equal)</option>
-      <option value="selected">Sirf Chune Hue Dosto mein (Selected)</option>
+      <option value="equal">Sab Active Dosto mein Barabar</option>
+      <option value="selected">Sirf Chune Hue Dosto mein</option>
       <option value="custom">Alag-Alag Amount (Custom Split)</option>
     </select>
     <div id="splitMembersBox" class="chk-list"></div>
@@ -383,17 +1092,47 @@
   </div>
 </div>
 
+<!-- MODAL: TRIP SETTINGS -->
+<div id="tripSettingsModal" class="modal-bg hidden">
+  <div class="modal">
+    <div class="sheet-handle"></div>
+    <div class="modal-head">
+      <h3>Trip Settings &amp; Currency</h3>
+      <button class="btn-ghost btn-sm" onclick="closeModal('tripSettingsModal')" type="button">Close</button>
+    </div>
+    <label>Trip ka Naam</label>
+    <input id="setTripName" type="text">
+    <div class="row">
+      <div>
+        <label>Default Kharch Currency</label>
+        <select id="setDefaultCurrency">
+          <option value="INR">INR (₹)</option>
+          <option value="NPR">NPR (रू)</option>
+        </select>
+      </div>
+      <div>
+        <label>Exchange Rate (1 INR = ? NPR)</label>
+        <input id="setNprRate" type="number" step="0.01" inputmode="decimal" placeholder="1.60">
+      </div>
+    </div>
+    <p class="sub" style="margin-top:8px;">Standard Nepal peg rate aam taur par <b>1 INR = 1.60 NPR</b> hota hai. Local cash exchange ke hisaab se kabhi bhi edit kar sakte ho. Naye rate se naye kharch lock honge.</p>
+    <button id="saveTripSettingsBtn" class="btn-green" type="button">Settings Save Karo</button>
+    <button id="recalcNprBtn" class="btn-ghost" type="button">Purane NPR Kharch Naye Rate par Recalculate Karo</button>
+  </div>
+</div>
+
 <!-- MODAL: ADD / EDIT MEMBER -->
 <div id="memberModal" class="modal-bg hidden">
   <div class="modal">
+    <div class="sheet-handle"></div>
     <div class="modal-head">
       <h3 id="memberModalTitle">Dost Add / Update Karo</h3>
       <button class="btn-ghost btn-sm" onclick="closeModal('memberModal')" type="button">Close</button>
     </div>
     <label>Dost ka Naam</label>
     <input id="memNameInput" type="text" placeholder="Naam likho">
-    <label>UPI ID (Optional)</label>
-    <input id="memUpiInput" type="text" placeholder="jaise: rahul@ybl (optional)">
+    <label>UPI ID (Optional — India payment ke liye)</label>
+    <input id="memUpiInput" type="text" placeholder="jaise: rahul@ybl">
     <button id="saveMemberBtn" class="btn-green" type="button">Save Karo</button>
   </div>
 </div>
@@ -401,60 +1140,111 @@
 <!-- MODAL: ALERTS / NOTIFICATIONS -->
 <div id="notifModal" class="modal-bg hidden">
   <div class="modal">
+    <div class="sheet-handle"></div>
     <div class="modal-head">
       <h3>Notifications &amp; Payment Alerts</h3>
       <button class="btn-ghost btn-sm" onclick="closeModal('notifModal')" type="button">Close</button>
     </div>
-    <button id="enableNotifBtn" class="btn-blue btn-sm" style="margin-bottom:10px;" type="button">Device Notification ON Karo</button>
+    <button id="enableNotifBtn" class="btn-blue btn-sm" style="margin-bottom:10px;" type="button">🔔 Device Notification ON Karo</button>
     <div id="notifList"></div>
   </div>
 </div>
 
-<!-- MODAL: SUPPORT -->
+<!-- MODAL: SUPPORT & HELP -->
 <div id="supportModal" class="modal-bg hidden">
   <div class="modal">
+    <div class="sheet-handle"></div>
     <div class="modal-head">
-      <h3>Support &amp; Data Recovery</h3>
+      <h3>Help &amp; Support</h3>
       <button class="btn-ghost btn-sm" onclick="closeModal('supportModal')" type="button">Close</button>
     </div>
-    <p class="sub">Agar kisi karan se poora trip sabhi dosto ke phone se delete ho gaya ho aur purana hisab wapas chahiye, toh neeche button se Support ko apna Trip Name ya purana Room Code bhej do.</p>
+    <div class="onboard-steps" style="margin-top:0; margin-bottom:12px;">
+      <div class="onboard-step"><span class="step-num">1</span><span><b>INR &amp; NPR Mix:</b> Expense add karte waqt <b>₹ INR</b> ya <b>रू NPR</b> chuno — app khud conversion aur final hisab nikaal dega.</span></div>
+      <div class="onboard-step"><span class="step-num">2</span><span><b>Offline Safe:</b> Pahad ya low network mein kharch add karo; net aate hi auto-sync hoga.</span></div>
+      <div class="onboard-step"><span class="step-num">3</span><span><b>UPI Safety:</b> NPR view mein bhi UPI payment hamesha sahi INR amount mein khulega.</span></div>
+    </div>
+    <p class="sub">Agar kisi karan se sabhi dosto ne trip delete kar diya ho aur data wapas chahiye, toh Support ko apna Room Code bhej do.</p>
     <a id="supportContactLink" class="btn btn-green" target="_blank" rel="noopener">Support se Baat Karo (WhatsApp)</a>
+    <div class="divider"></div>
+    <button id="openAdminFromSupportBtn" class="btn-ghost" type="button" style="font-size:12.5px; color:#c4b5fd;">🔐 Admin Panel (Master PIN Required)</button>
   </div>
 </div>
 
-<!-- MODAL: SECRET ADMIN PANEL (5 TAPS ON LOGO) -->
+<!-- MODAL: ADMIN PANEL -->
 <div id="adminModal" class="modal-bg hidden">
   <div class="modal">
+    <div class="sheet-handle"></div>
     <div class="modal-head">
-      <h3>Secret Admin Panel</h3>
+      <h3>Admin Control Panel</h3>
       <button class="btn-ghost btn-sm" onclick="closeModal('adminModal')" type="button">Close</button>
     </div>
+
     <div id="adminPinBox">
-      <label>Master PIN Daalo (Default: 9999)</label>
-      <input id="adminPinInput" type="password" placeholder="Master PIN">
-      <button id="adminUnlockBtn" class="btn-purple" type="button">Admin Unlock</button>
+      <p class="sub">Saare trips dekhne, permanent delete karne aur password control ke liye Master PIN daalo.</p>
+      <label>Master Admin PIN</label>
+      <div class="pwd-wrap">
+        <input id="adminPinInput" type="password" inputmode="numeric" placeholder="Master PIN (Default: 9999)" autocomplete="off">
+        <button id="toggleAdminEye" class="pwd-eye" type="button" aria-label="Show PIN">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <div id="adminPinErr" class="lock-err hidden"></div>
+      <button id="adminUnlockBtn" class="btn-purple" type="button" style="margin-top:12px;">Admin Unlock</button>
     </div>
 
     <div id="adminBody" class="hidden">
-      <div class="card" style="background:var(--card2);">
-        <div class="card-title"><span>App Password &amp; Support Settings</span></div>
-        <label>Daily App Password (Sabhi users ke liye)</label>
-        <input id="cfgDailyPwd" type="text">
-        <label>Master Admin PIN</label>
-        <input id="cfgMasterPin" type="text">
-        <label>Support Contact Link (WhatsApp/Telegram URL)</label>
-        <input id="cfgSupportUrl" type="text" placeholder="https://wa.me/91XXXXXXXXXX">
-        <button id="saveAdminCfgBtn" class="btn-green" type="button">Settings Save Karo</button>
+      <div class="seg-tabs">
+        <button type="button" class="seg-tab active" data-atab="trips">All Trips</button>
+        <button type="button" class="seg-tab" data-atab="vault">Vault</button>
+        <button type="button" class="seg-tab" data-atab="settings">Settings</button>
       </div>
 
-      <div class="card" style="background:var(--card2);">
-        <div class="card-title">
-          <span>Hidden Recovery Vault</span>
-          <button id="refreshVaultBtn" class="btn-ghost btn-sm" type="button">Refresh</button>
+      <div id="adminTabTrips">
+        <div class="row" style="margin-bottom:10px;">
+          <input id="adminTripSearch" type="search" placeholder="Search trip / code...">
+          <button id="refreshAllTripsBtn" class="btn-ghost btn-sm" style="height:43px;" type="button">Refresh</button>
         </div>
-        <p class="sub">Sabhi dosto dwara delete kiye gaye trips yahan safe rehte hain. 1 click mein restore ya summary copy karo.</p>
+        <div id="adminTripsCount" class="sub" style="margin-bottom:8px;"></div>
+        <div id="adminAllTripsList"></div>
+      </div>
+
+      <div id="adminTabVault" class="hidden">
+        <div class="row" style="margin-bottom:10px; justify-content:space-between;">
+          <span class="sub" style="margin:0;">Archive hue trips (restore ya permanent wipe).</span>
+          <button id="refreshVaultBtn" class="btn-ghost btn-sm" style="flex:0;" type="button">Refresh</button>
+        </div>
         <div id="vaultList"></div>
       </div>
+
+      <div id="adminTabSettings" class="hidden">
+        <div class="card" style="background:var(--card2); margin-bottom:0;">
+          <label style="margin-top:0;">Daily App Password (Sabhi users ke liye)</label>
+          <input id="cfgDailyPwd" type="text" autocomplete="off">
+          <label>Master Admin PIN</label>
+          <input id="cfgMasterPin" type="text" autocomplete="off">
+          <label>Default Global Rate (1 INR = ? NPR)</label>
+          <input id="cfgDefaultRate" type="number" step="0.01" inputmode="decimal" placeholder="1.60">
+          <label>Support Contact Link (WhatsApp/Telegram URL)</label>
+          <input id="cfgSupportUrl" type="text" placeholder="https://wa.me/91XXXXXXXXXX">
+          <button id="saveAdminCfgBtn" class="btn-green" type="button">Settings Save Karo</button>
+          <button id="adminLockAppBtn" class="btn-soft-red" type="button">App Abhi Lock Karo (Test Password)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOM DIALOG MODAL -->
+<div id="dialogModal" class="modal-bg center hidden" style="z-index:85;">
+  <div class="modal" style="max-width:420px; border-radius:18px;">
+    <h3 id="dialogTitle" style="margin:0 0 8px; font-size:16.5px;">Confirm</h3>
+    <p id="dialogMsg" class="sub" style="color:var(--text-soft); font-size:13.5px;"></p>
+    <div id="dialogInputWrap" class="hidden" style="margin-top:6px;">
+      <input id="dialogInput" type="text" autocomplete="off">
+    </div>
+    <div class="row" style="margin-top:14px;">
+      <button id="dialogCancelBtn" class="btn-ghost" type="button" style="margin-top:0;">Cancel</button>
+      <button id="dialogOkBtn" class="btn-blue" type="button" style="margin-top:0;">Confirm</button>
     </div>
   </div>
 </div>
@@ -462,8 +1252,7 @@
 <div id="toast" class="toast hidden"></div>
 
 <script>
-// === APNA FIREBASE CONFIG YAHAN PASTE KARO ===
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+// === APNA FIREBASE CONFIG ===
 const firebaseConfig = {
   apiKey: "AIzaSyC6d9Yg1Pxq_LXxG4oiokGvNkln7URi8dA",
   authDomain: "triphisab-e66c1.firebaseapp.com",
@@ -473,22 +1262,39 @@ const firebaseConfig = {
   appId: "1:688178009911:web:879c3f98679c14ce67acb2",
   measurementId: "G-FWT82BQBNC",
 };
-// =============================================
+// ============================
 
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
 
-// Register Service Worker for offline shell caching
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
-// State
-let appConfig = { dailyPassword: "1234", masterPin: "9999", supportUrl: "https://wa.me/" };
+// App State
+const DEFAULT_GLOBAL_RATE = 1.60;
+const SUBCOLS_TO_WIPE = ["expenses", "history", "alerts", "logs", "notifications", "messages"];
+const CAT_META = {
+  Food: { icon: "🍽️", label: "Food" },
+  Travel: { icon: "🚌", label: "Travel" },
+  Hotel: { icon: "🏨", label: "Hotel" },
+  Shopping: { icon: "🛍️", label: "Shopping" },
+  Other: { icon: "🧾", label: "Other" }
+};
+
+let appConfig = {
+  dailyPassword: "1234",
+  masterPin: "9999",
+  supportUrl: "https://wa.me/",
+  defaultNprRate: DEFAULT_GLOBAL_RATE
+};
 let activeCode = null;
 let currentTrip = null;
 let currentMemberId = null;
+let activeTab = "expenses";
+let activeCatFilter = "ALL";
+let billCurrency = "INR";
 let tripExpenses = [];
 let tripHistory = [];
 let tripAlerts = [];
@@ -498,44 +1304,176 @@ let editingMemberId = null;
 let seenAlertIds = new Set();
 let brandTapCount = 0;
 let brandTapTimer = null;
+let adminAllTripsCache = [];
+let foundJoinTrip = null;
 
-// Helpers
+// Core Helpers
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const esc = s => String(s ?? "")
+  .replace(/&/g, "&amp;")
+  .replace(/</g, "&lt;")
+  .replace(/>/g, "&gt;")
+  .replace(/"/g, "&quot;")
+  .replace(/'/g, "&#39;");
+
 const todayStr = () => {
   const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
-const fmtAmt = n => "₹" + (Math.round((Number(n) || 0) * 100) / 100).toLocaleString("en-IN");
-const fmtTime = ts => {
-  const d = ts ? new Date(ts) : new Date();
-  return d.toLocaleString("en-IN", { day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit" });
-};
-const uid = (p="id") => p + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,6);
 
-function showToast(msg) {
+const safeRate = r => {
+  const n = Number(r);
+  if (Number.isFinite(n) && n > 0) return Math.round(n * 10000) / 10000;
+  return (Number(appConfig.defaultNprRate) > 0 ? Number(appConfig.defaultNprRate) : DEFAULT_GLOBAL_RATE);
+};
+
+const round2 = n => Math.round((Number(n) || 0) * 100) / 100;
+const curSym = cur => cur === "NPR" ? "रू " : "₹";
+
+function fmtCur(amount, cur = "INR") {
+  const val = round2(Math.abs(Number(amount) || 0));
+  const str = val.toLocaleString("en-IN", { minimumFractionDigits: val % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+  return `${cur === "NPR" ? "रू " : "₹"}${str}`;
+}
+const fmtInr = n => fmtCur(n, "INR");
+
+function getTripRate(trip = currentTrip) {
+  return safeRate(trip && trip.nprRate ? trip.nprRate : appConfig.defaultNprRate);
+}
+
+function toInr(amount, cur, rate) {
+  const v = Number(amount) || 0;
+  const r = safeRate(rate);
+  return cur === "NPR" ? v / r : v;
+}
+
+function fromInr(inrAmount, displayCur, rate) {
+  const base = Number(inrAmount) || 0;
+  return displayCur === "NPR" ? base * safeRate(rate) : base;
+}
+
+function fmtFromInr(inrAmount, displayCur = billCurrency, trip = currentTrip) {
+  return fmtCur(fromInr(inrAmount, displayCur, getTripRate(trip)), displayCur);
+}
+
+function getExpInr(exp) {
+  if (exp && exp.amountInINR !== undefined && exp.amountInINR !== null && Number.isFinite(Number(exp.amountInINR))) {
+    return Number(exp.amountInINR);
+  }
+  const cur = (exp && exp.currency) === "NPR" ? "NPR" : "INR";
+  const rate = safeRate(exp && exp.rateToInr ? exp.rateToInr : getTripRate());
+  return toInr(exp && exp.amount, cur, rate);
+}
+
+function getExpSplitsInr(exp) {
+  if (exp && exp.splitsInINR && typeof exp.splitsInINR === "object" && Object.keys(exp.splitsInINR).length > 0) {
+    return exp.splitsInINR;
+  }
+  const cur = (exp && exp.currency) === "NPR" ? "NPR" : "INR";
+  const rate = safeRate(exp && exp.rateToInr ? exp.rateToInr : getTripRate());
+  const out = {};
+  Object.entries((exp && exp.splits) || {}).forEach(([mid, sh]) => {
+    out[mid] = toInr(sh, cur, rate);
+  });
+  return out;
+}
+
+function fmtTime(ts) {
+  const d = ts ? new Date(ts) : new Date();
+  return d.toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+function uid(p = "id") {
+  return p + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+}
+
+function initials(name) {
+  const parts = String(name || "T").trim().split(/\s+/).filter(Boolean);
+  return ((parts[0] || "T")[0] + (parts[1] ? parts[1][0] : "")).toUpperCase();
+}
+
+function showToast(msg, kind = "") {
   const t = $("toast");
   t.textContent = msg;
-  t.classList.remove("hidden");
+  t.className = "toast" + (kind ? " " + kind : "");
   clearTimeout(t._tm);
-  t._tm = setTimeout(() => t.classList.add("hidden"), 3200);
+  t._tm = setTimeout(() => t.classList.add("hidden"), 3400);
 }
+
 function openModal(id) { $(id).classList.remove("hidden"); }
 function closeModal(id) { $(id).classList.add("hidden"); }
+
+// Custom Async Dialogs (reliable inside Android APK/TWA)
+function appDialog({ title = "Confirm", msg = "", okText = "Confirm", okClass = "btn-blue", cancelText = "Cancel", inputMode = false, placeholder = "", defaultValue = "" }) {
+  return new Promise(resolve => {
+    $("dialogTitle").textContent = title;
+    $("dialogMsg").textContent = msg;
+    $("dialogOkBtn").textContent = okText;
+    $("dialogOkBtn").className = okClass;
+    $("dialogOkBtn").style.marginTop = "0";
+    $("dialogCancelBtn").textContent = cancelText;
+    $("dialogInputWrap").classList.toggle("hidden", !inputMode);
+    if (inputMode) {
+      $("dialogInput").value = defaultValue;
+      $("dialogInput").placeholder = placeholder;
+    }
+    openModal("dialogModal");
+    if (inputMode) setTimeout(() => $("dialogInput").focus(), 100);
+
+    const cleanup = val => {
+      closeModal("dialogModal");
+      $("dialogOkBtn").onclick = null;
+      $("dialogCancelBtn").onclick = null;
+      $("dialogInput").onkeydown = null;
+      resolve(val);
+    };
+    $("dialogOkBtn").onclick = () => cleanup(inputMode ? $("dialogInput").value : true);
+    $("dialogCancelBtn").onclick = () => cleanup(inputMode ? null : false);
+    $("dialogInput").onkeydown = e => { if (e.key === "Enter") $("dialogOkBtn").click(); };
+  });
+}
+
+function withTimeout(promise, ms = 5500) {
+  return Promise.race([
+    promise,
+    new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))
+  ]);
+}
 
 // Network Status Indicator
 function updateNetUI() {
   const on = navigator.onLine;
-  $("netDot").classList.toggle("off", !on);
+  $("netChip").classList.toggle("off", !on);
+  $("netLabel").textContent = on ? "Live" : "Offline";
   $("offlineBanner").classList.toggle("hidden", on);
 }
-window.addEventListener("online", () => { updateNetUI(); showToast("Internet aa gaya! Data sync ho raha hai..."); verifyDailyPassOnline(); });
-window.addEventListener("offline", () => { updateNetUI(); showToast("Offline Mode ON — entry bina net ke save hogi."); });
+window.addEventListener("online", () => {
+  updateNetUI();
+  showToast("Internet aa gaya! Sync ho raha hai...", "ok");
+  verifyDailyPassOnline();
+  if (!$("homeView").classList.contains("hidden")) verifySavedTripsOnline();
+});
+window.addEventListener("offline", () => {
+  updateNetUI();
+  showToast("Offline Mode ON — kharch local save honge.");
+});
 updateNetUI();
+
+function wireEye(btnId, inputId) {
+  $(btnId).addEventListener("click", () => {
+    const inp = $(inputId);
+    inp.type = inp.type === "password" ? "text" : "password";
+  });
+}
+wireEye("toggleDailyEye", "dailyPwdInput");
+wireEye("toggleAdminEye", "adminPinInput");
 
 // Local Storage Helpers
 function getSavedTrips() {
-  try { return JSON.parse(localStorage.getItem("th_my_trips") || "[]"); } catch { return []; }
+  try {
+    const raw = JSON.parse(localStorage.getItem("th_my_trips") || "[]");
+    return Array.isArray(raw) ? raw.filter(t => t && t.code) : [];
+  } catch { return []; }
 }
 function saveTripLocally(code, name, memberId, memberName) {
   const list = getSavedTrips().filter(t => t.code !== code);
@@ -545,6 +1483,7 @@ function saveTripLocally(code, name, memberId, memberName) {
 function removeTripLocally(code) {
   const list = getSavedTrips().filter(t => t.code !== code);
   localStorage.setItem("th_my_trips", JSON.stringify(list));
+  localStorage.removeItem("th_read_" + code);
 }
 function getReadAlerts(code) {
   try { return new Set(JSON.parse(localStorage.getItem("th_read_" + code) || "[]")); } catch { return new Set(); }
@@ -552,89 +1491,177 @@ function getReadAlerts(code) {
 function markAlertsRead(code, ids) {
   const s = getReadAlerts(code);
   ids.forEach(i => s.add(i));
-  localStorage.setItem("th_read_" + code, JSON.stringify([...s].slice(-120)));
+  localStorage.setItem("th_read_" + code, JSON.stringify([...s].slice(-150)));
+}
+function getPreferredCurrency(code, fallback = "INR") {
+  const v = localStorage.getItem("th_bill_cur_" + code);
+  return (v === "NPR" || v === "INR") ? v : fallback;
+}
+function setPreferredCurrency(code, cur) {
+  localStorage.setItem("th_bill_cur_" + code, cur);
+}
+function getLastEntryCurrency(code, fallback = "INR") {
+  const v = localStorage.getItem("th_entry_cur_" + code);
+  return (v === "NPR" || v === "INR") ? v : fallback;
+}
+function setLastEntryCurrency(code, cur) {
+  localStorage.setItem("th_entry_cur_" + code, cur);
 }
 
-// Config Loader & Daily 1-Time Password Lock
-async function loadAppConfig() {
+// Config & STRICT Daily Password System
+function sanitizeConfig(raw = {}) {
+  const dp = String(raw.dailyPassword ?? "").trim();
+  const mp = String(raw.masterPin ?? "").trim();
+  return {
+    dailyPassword: dp.length > 0 ? dp : "1234",
+    masterPin: mp.length > 0 ? mp : "9999",
+    supportUrl: String(raw.supportUrl || "https://wa.me/").trim() || "https://wa.me/",
+    defaultNprRate: safeRate(raw.defaultNprRate || DEFAULT_GLOBAL_RATE)
+  };
+}
+
+function hydrateCachedConfig() {
   try {
-    const doc = await db.collection("app_config").doc("security").get();
-    if (doc.exists) {
-      appConfig = { ...appConfig, ...doc.data() };
+    const c = JSON.parse(localStorage.getItem("th_cached_cfg") || "null");
+    if (c && typeof c === "object") {
+      appConfig = sanitizeConfig({ ...appConfig, ...c });
+    }
+  } catch {}
+}
+
+async function loadAppConfig(forceServer = false) {
+  hydrateCachedConfig();
+  const cfgRef = db.collection("app_config").doc("security");
+  try {
+    const doc = forceServer && navigator.onLine
+      ? await withTimeout(cfgRef.get({ source: "server" }), 5000)
+      : await withTimeout(cfgRef.get(), 4500);
+    if (doc && doc.exists) {
+      appConfig = sanitizeConfig({ ...appConfig, ...doc.data() });
     } else if (navigator.onLine) {
-      await db.collection("app_config").doc("security").set(appConfig);
+      await cfgRef.set(appConfig);
     }
     localStorage.setItem("th_cached_cfg", JSON.stringify(appConfig));
   } catch {
-    try {
-      const c = JSON.parse(localStorage.getItem("th_cached_cfg") || "null");
-      if (c) appConfig = { ...appConfig, ...c };
-    } catch {}
+    // Offline/timeout fallback keeps cached config — NEVER bypasses password check
   }
   $("supportContactLink").href = appConfig.supportUrl || "https://wa.me/";
+  return appConfig;
 }
 
 function isUnlockedToday() {
   try {
     const u = JSON.parse(localStorage.getItem("th_daily_unlock") || "null");
-    if (!u) return false;
-    return u.date === todayStr() && u.pwd === appConfig.dailyPassword;
-  } catch { return false; }
+    if (!u || typeof u !== "object") return false;
+    const savedPwd = String(u.pwd ?? "").trim();
+    const activePwd = String(appConfig.dailyPassword ?? "").trim();
+    return Boolean(activePwd) && u.date === todayStr() && savedPwd === activePwd;
+  } catch {
+    return false;
+  }
+}
+
+function clearUnlockSession() {
+  localStorage.removeItem("th_daily_unlock");
+}
+
+function showLockError(msg) {
+  const el = $("lockErr");
+  if (!msg) {
+    el.classList.add("hidden");
+    el.textContent = "";
+    return;
+  }
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  const card = $("lockCard");
+  card.classList.remove("shake");
+  void card.offsetWidth;
+  card.classList.add("shake");
 }
 
 async function verifyDailyPassOnline() {
   if (!navigator.onLine) return;
-  await loadAppConfig();
-  if (!isUnlockedToday()) {
+  await loadAppConfig(true);
+  if (!isUnlockedToday() && $("lockView").classList.contains("hidden")) {
     lockScreen("Password badal gaya hai ya naya din shuru hua hai.");
   }
 }
 
-function lockScreen(msg="") {
+function setShellMode(mode) {
+  $("lockView").classList.toggle("hidden", mode !== "lock");
+  $("homeView").classList.toggle("hidden", mode !== "home");
+  $("tripView").classList.toggle("hidden", mode !== "trip");
+  $("bottomNav").classList.toggle("hidden", mode !== "trip");
+  $("fabAddExp").classList.toggle("hidden", mode !== "trip" || (activeTab !== "expenses" && activeTab !== "settle"));
+  $("homeNavBtn").classList.toggle("hidden", mode !== "trip");
+  $("tripSettingsBtn").classList.toggle("hidden", mode !== "trip");
+  $("notifBtn").classList.toggle("hidden", mode !== "trip");
+  $("lockNowBtn").classList.toggle("hidden", mode !== "home");
+  document.body.classList.toggle("in-trip", mode === "trip");
+}
+
+function lockScreen(msg = "") {
   stopTripListeners();
-  $("homeView").classList.add("hidden");
-  $("tripView").classList.add("hidden");
-  $("homeNavBtn").classList.add("hidden");
-  $("notifBtn").classList.add("hidden");
-  $("lockView").classList.remove("hidden");
-  $("lockErr").textContent = msg;
+  activeCode = null;
+  currentTrip = null;
+  setShellMode("lock");
+  showLockError(msg);
+  $("dailyPwdInput").value = "";
 }
 
 function showHome() {
   stopTripListeners();
   activeCode = null;
   currentTrip = null;
-  $("lockView").classList.add("hidden");
-  $("tripView").classList.add("hidden");
-  $("homeNavBtn").classList.add("hidden");
-  $("notifBtn").classList.add("hidden");
-  $("homeView").classList.remove("hidden");
+  setShellMode("home");
   renderHomeTrips();
+  verifySavedTripsOnline();
 }
 
+$("lockNowBtn").addEventListener("click", () => {
+  clearUnlockSession();
+  lockScreen("");
+  showToast("App lock ho gaya!");
+});
+
 $("unlockBtn").addEventListener("click", async () => {
-  const entered = $("dailyPwdInput").value.trim();
-  if (!entered) return;
-  $("unlockBtn").disabled = true;
-  $("unlockBtn").textContent = "Checking...";
-  await loadAppConfig();
-  if (entered === String(appConfig.dailyPassword)) {
-    localStorage.setItem("th_daily_unlock", JSON.stringify({ date: todayStr(), pwd: entered }));
-    $("dailyPwdInput").value = "";
-    $("lockErr").textContent = "";
-    showHome();
-  } else {
-    $("lockErr").textContent = "Galat password! Admin se aaj ka sahi password maango.";
+  const entered = String($("dailyPwdInput").value ?? "").trim();
+  if (!entered) {
+    showLockError("Pehle password daalo.");
+    return;
   }
-  $("unlockBtn").disabled = false;
-  $("unlockBtn").textContent = "Unlock App";
+  const btn = $("unlockBtn");
+  btn.disabled = true;
+  btn.textContent = "Checking...";
+  showLockError("");
+
+  try {
+    await loadAppConfig(true);
+    const activePwd = String(appConfig.dailyPassword ?? "").trim();
+    if (!activePwd || entered !== activePwd) {
+      clearUnlockSession();
+      showLockError("Galat password! Aaj ka sahi password daalo.");
+      $("dailyPwdInput").select();
+      return;
+    }
+    localStorage.setItem("th_daily_unlock", JSON.stringify({ date: todayStr(), pwd: activePwd }));
+    $("dailyPwdInput").value = "";
+    showLockError("");
+    showHome();
+  } catch {
+    clearUnlockSession();
+    showLockError("Verify nahi ho paya. Dobara koshish karo.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Unlock App";
+  }
 });
 $("dailyPwdInput").addEventListener("keydown", e => { if (e.key === "Enter") $("unlockBtn").click(); });
 
-// Live config listener (locks app remotely if admin changes daily password)
 db.collection("app_config").doc("security").onSnapshot(doc => {
   if (!doc.exists) return;
-  appConfig = { ...appConfig, ...doc.data() };
+  appConfig = sanitizeConfig({ ...appConfig, ...doc.data() });
   localStorage.setItem("th_cached_cfg", JSON.stringify(appConfig));
   $("supportContactLink").href = appConfig.supportUrl || "https://wa.me/";
   if (!$("lockView").classList.contains("hidden")) return;
@@ -643,36 +1670,105 @@ db.collection("app_config").doc("security").onSnapshot(doc => {
   }
 }, () => {});
 
-// Home Trips Render
-function renderHomeTrips() {
-  const list = getSavedTrips();
-  const el = $("myTripsList");
-  if (!list.length) {
-    el.innerHTML = `<div class="item" style="text-align:center; color:var(--muted);">Abhi koi trip nahi hai. Naya Trip banao ya Room Code se join karo.</div>`;
-    return;
-  }
-  el.innerHTML = list.map(t => `
-    <div class="item" style="cursor:pointer;" onclick="openTrip('${esc(t.code)}','${esc(t.memberId)}')">
-      <div class="item-top">
-        <div>
-          <div class="item-title">${esc(t.name)}</div>
-          <div class="item-meta">Code: <b>${esc(t.code)}</b> · Tum: ${esc(t.memberName)}</div>
-        </div>
-        <span class="pill blue">Open &rarr;</span>
-      </div>
-    </div>
-  `).join("");
+function isTripMarkedDeleted(data) {
+  if (!data) return true;
+  if (data.deleted === true || data.permanentlyDeleted === true || data.status === "deleted") return true;
+  const mems = Object.values(data.members || {});
+  if (mems.length > 0 && mems.filter(m => m && m.active).length === 0) return true;
+  return false;
 }
 
+// Home Ghost-Trip Auto Cleaner
+let verifyingHome = false;
+async function verifySavedTripsOnline() {
+  if (!navigator.onLine || verifyingHome) return;
+  const list = getSavedTrips();
+  if (!list.length) return;
+  verifyingHome = true;
+  let changed = false;
+  try {
+    await Promise.all(list.map(async t => {
+      try {
+        const snap = await withTimeout(db.collection("trips").doc(t.code).get({ source: "server" }), 5000);
+        if (!snap.exists || isTripMarkedDeleted(snap.data())) {
+          removeTripLocally(t.code);
+          changed = true;
+          return;
+        }
+        const d = snap.data() || {};
+        const me = d.members && d.members[t.memberId];
+        if (me && !me.active) {
+          removeTripLocally(t.code);
+          changed = true;
+          return;
+        }
+        if (d.name && d.name !== t.name) {
+          saveTripLocally(t.code, d.name, t.memberId, (me && me.name) || t.memberName);
+          changed = true;
+        }
+      } catch {}
+    }));
+  } finally {
+    verifyingHome = false;
+    if (changed && !$("homeView").classList.contains("hidden")) renderHomeTrips();
+  }
+}
+
+function renderHomeTrips() {
+  const all = getSavedTrips();
+  $("homeSearchWrap").classList.toggle("hidden", all.length < 4);
+  const q = ($("homeSearchInput").value || "").trim().toLowerCase();
+  const list = q ? all.filter(t => (t.name || "").toLowerCase().includes(q) || (t.code || "").toLowerCase().includes(q)) : all;
+  const el = $("myTripsList");
+
+  if (!all.length) {
+    el.innerHTML = `
+      <div class="card">
+        <div class="card-title" style="margin-bottom:4px;"><span>Shuru kaise karein?</span></div>
+        <p class="sub" style="margin-bottom:4px;">Sirf 3 simple steps mein poora group hisab ready:</p>
+        <div class="onboard-steps">
+          <div class="onboard-step"><span class="step-num">1</span><span><b>Naya Trip</b> banao (India ₹ ya Nepal रू rate choose karo).</span></div>
+          <div class="onboard-step"><span class="step-num">2</span><span><b>Room Code</b> dosto ko bhejo — wo apne phone se join kar lenge.</span></div>
+          <div class="onboard-step"><span class="step-num">3</span><span>Kharch add karte jao — last mein <b>1 click UPI settlement</b> ready!</span></div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (!list.length) {
+    el.innerHTML = `<div class="empty-box">Is search se koi trip nahi mila.</div>`;
+    return;
+  }
+
+  el.innerHTML = list.map(t => `
+    <div class="trip-card" data-open-code="${esc(t.code)}" data-open-mid="${esc(t.memberId)}">
+      <div class="trip-avatar">${esc(initials(t.name))}</div>
+      <div class="trip-info">
+        <div class="trip-name truncate">${esc(t.name)}</div>
+        <div class="trip-meta">
+          <span class="pill blue">${esc(t.code)}</span>
+          <span>Main: ${esc(t.memberName || "Member")}</span>
+        </div>
+      </div>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>
+  `).join("");
+
+  el.querySelectorAll("[data-open-code]").forEach(card => {
+    card.addEventListener("click", () => openTrip(card.dataset.openCode, card.dataset.openMid));
+  });
+}
+$("homeSearchInput").addEventListener("input", renderHomeTrips);
+
 // Create Trip Flow
-function addFriendInputRow(name="", upi="") {
+function addFriendInputRow(name = "", upi = "") {
   const div = document.createElement("div");
   div.className = "row";
   div.style.marginTop = "6px";
   div.innerHTML = `
     <input type="text" class="fr-name" placeholder="Dost ka naam" value="${esc(name)}">
     <input type="text" class="fr-upi" placeholder="UPI (Optional)" value="${esc(upi)}">
-    <button type="button" class="btn-red btn-sm" onclick="this.parentElement.remove()">&#10005;</button>
+    <button type="button" class="btn-soft-red btn-sm" style="flex:0; min-width:40px; height:43px;" onclick="this.parentElement.remove()" aria-label="Remove">&#10005;</button>
   `;
   $("newFriendsWrap").appendChild(div);
 }
@@ -681,6 +1777,8 @@ $("openCreateBtn").addEventListener("click", () => {
   $("newTripName").value = "";
   $("creatorName").value = "";
   $("creatorUpi").value = "";
+  $("newDefaultCurrency").value = "INR";
+  $("newNprRate").value = safeRate(appConfig.defaultNprRate).toFixed(2);
   $("newFriendsWrap").innerHTML = "";
   addFriendInputRow();
   addFriendInputRow();
@@ -692,7 +1790,10 @@ $("submitCreateTripBtn").addEventListener("click", async () => {
   const tName = $("newTripName").value.trim();
   const cName = $("creatorName").value.trim();
   const cUpi = $("creatorUpi").value.trim();
-  if (!tName || !cName) { showToast("Trip ka naam aur apna naam zaroor likho."); return; }
+  const defCur = $("newDefaultCurrency").value === "NPR" ? "NPR" : "INR";
+  const nprRate = safeRate($("newNprRate").value);
+
+  if (!tName || !cName) { showToast("Trip ka naam aur apna naam zaroor likho.", "err"); return; }
 
   const prefix = tName.replace(/[^A-Za-z]/g, "").toUpperCase().slice(0, 5) || "TRIP";
   const code = `${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
@@ -710,63 +1811,81 @@ $("submitCreateTripBtn").addEventListener("click", async () => {
   });
 
   const tripData = {
-    code,
-    name: tName,
-    createdAt: Date.now(),
-    completed: false,
-    members,
-    paidSettlements: {}
+    code, name: tName, createdAt: Date.now(), completed: false,
+    deleted: false, status: "active", defaultCurrency: defCur, nprRate,
+    members, paidSettlements: {}
   };
 
   try {
     const ref = db.collection("trips").doc(code);
-    ref.set(tripData);
+    await ref.set(tripData);
     ref.collection("history").doc(uid("h")).set({
-      ts: Date.now(),
-      actor: cName,
-      type: "CREATE",
-      text: `${cName} ne trip "${tName}" banaya (Code: ${code})`
+      ts: Date.now(), actor: cName, type: "CREATE",
+      text: `${cName} ne trip "${tName}" banaya (Code: ${code}, 1 INR = ${nprRate} NPR)`
     });
+    setPreferredCurrency(code, defCur);
+    setLastEntryCurrency(code, defCur);
     saveTripLocally(code, tName, creatorId, cName);
     closeModal("createModal");
-    showToast(`Trip ban gaya! Code: ${code}`);
+    showToast(`Trip ready! Code: ${code}`, "ok");
     openTrip(code, creatorId);
   } catch (e) {
-    showToast("Error: " + e.message);
+    showToast("Create error: " + e.message, "err");
   }
 });
 
-// Join Trip Flow
-let foundJoinTrip = null;
+// Join Trip Flow (STRICT Server Read + Deleted/Inactive Block)
+function showJoinError(msg) {
+  const box = $("joinErrBox");
+  if (!msg) { box.classList.add("hidden"); box.textContent = ""; return; }
+  box.textContent = msg;
+  box.classList.remove("hidden");
+}
+
 $("openJoinBtn").addEventListener("click", () => {
   $("joinCodeInput").value = "";
   $("joinPickArea").classList.add("hidden");
+  showJoinError("");
   foundJoinTrip = null;
   openModal("joinModal");
 });
 
 $("findTripBtn").addEventListener("click", async () => {
   const code = $("joinCodeInput").value.trim().toUpperCase();
-  if (!code) return;
-  $("findTripBtn").textContent = "Dhundh raha hai...";
+  if (!code) { showJoinError("Pehle Room Code daalo."); return; }
+  if (!navigator.onLine) { showJoinError("Room join karne ke liye internet ON hona zaroori hai."); return; }
+
+  showJoinError("");
+  $("joinPickArea").classList.add("hidden");
+  foundJoinTrip = null;
+  $("findTripBtn").disabled = true;
+  $("findTripBtn").textContent = "Checking server...";
+
   try {
-    const snap = await db.collection("trips").doc(code).get();
+    const snap = await withTimeout(db.collection("trips").doc(code).get({ source: "server" }), 6500);
     if (!snap.exists) {
-      showToast("Yeh Room Code nahi mila (ya sabhi dosto ne delete kar diya hai).");
-      $("joinPickArea").classList.add("hidden");
-    } else {
-      foundJoinTrip = snap.data();
-      $("joinTripPreview").textContent = `Trip Mila: ${foundJoinTrip.name}`;
-      const mems = Object.values(foundJoinTrip.members || {});
-      $("joinMemberSelect").innerHTML = mems.map(m =>
-        `<option value="${esc(m.id)}">${esc(m.name)}${m.active ? "" : " (Left - Rejoin karo)"}</option>`
-      ).join("") + `<option value="__NEW__">+ Main Naya Dost Hoon</option>`;
-      $("joinNewMemberBox").classList.add("hidden");
-      $("joinPickArea").classList.remove("hidden");
+      showJoinError("Yeh Room Code maujood nahi hai ya trip permanently delete ho chuka hai.");
+      return;
     }
-  } catch (e) {
-    showToast("Room check karne ke liye internet chahiye.");
+    const data = snap.data() || {};
+    if (isTripMarkedDeleted(data)) {
+      removeTripLocally(code);
+      showJoinError("Yeh trip sabhi members ya Admin dwara delete ho chuka hai — is code se dubara join nahi ho sakta.");
+      return;
+    }
+
+    foundJoinTrip = data;
+    $("joinTripPreview").textContent = `Trip Mila: ${data.name} (1₹ = ${safeRate(data.nprRate)}रू)`;
+    const mems = Object.values(data.members || {});
+    $("joinMemberSelect").innerHTML = mems.map(m =>
+      `<option value="${esc(m.id)}">${esc(m.name)}${m.active ? "" : " (Left - Rejoin)"}</option>`
+    ).join("") + `<option value="__NEW__">+ Main Naya Dost Hoon</option>`;
+    $("joinNewMemberBox").classList.add("hidden");
+    $("joinPickArea").classList.remove("hidden");
+  } catch {
+    showJoinError("Server se room check nahi ho paya. Internet check karke dubara try karo.");
   } finally {
+    $("findTripBtn").disabled = false;
     $("findTripBtn").textContent = "Room Dhundho";
   }
 });
@@ -777,96 +1896,123 @@ $("joinMemberSelect").addEventListener("change", () => {
 
 $("confirmJoinBtn").addEventListener("click", async () => {
   if (!foundJoinTrip) return;
-  const sel = $("joinMemberSelect").value;
+  if (!navigator.onLine) { showJoinError("Join karne ke liye internet chahiye."); return; }
+
   const code = foundJoinTrip.code;
   const ref = db.collection("trips").doc(code);
-  let myId = sel;
-  let myName = "";
+  const btn = $("confirmJoinBtn");
+  btn.disabled = true;
+  btn.textContent = "Joining...";
 
-  if (sel === "__NEW__") {
-    myName = $("joinNewName").value.trim();
-    const myUpi = $("joinNewUpi").value.trim();
-    if (!myName) { showToast("Apna naam likho."); return; }
-    myId = uid("m");
-    ref.update({ [`members.${myId}`]: { id: myId, name: myName, upi: myUpi, active: true, isCreator: false } });
-    ref.collection("history").doc(uid("h")).set({
-      ts: Date.now(), actor: myName, type: "JOIN",
-      text: `${myName} naye dost ke roop mein trip mein jude.`
-    });
-  } else {
-    const m = foundJoinTrip.members[sel];
-    myName = m.name;
-    if (!m.active) {
-      ref.update({ [`members.${sel}.active`]: true });
-      ref.collection("history").doc(uid("h")).set({
-        ts: Date.now(), actor: myName, type: "REJOIN",
-        text: `${myName} ne trip dubara rejoin kiya — poora data restore hua.`
-      });
-      pushAlert(code, null, "REJOIN", `${myName} ne trip dubara rejoin kar liya!`, myId);
+  try {
+    const freshSnap = await withTimeout(ref.get({ source: "server" }), 6000);
+    if (!freshSnap.exists || isTripMarkedDeleted(freshSnap.data())) {
+      removeTripLocally(code);
+      $("joinPickArea").classList.add("hidden");
+      showJoinError("Yeh trip abhi delete ho chuka hai — join nahi kar sakte.");
+      return;
     }
-  }
+    const liveData = freshSnap.data();
 
-  saveTripLocally(code, foundJoinTrip.name, myId, myName);
-  closeModal("joinModal");
-  openTrip(code, myId);
+    const sel = $("joinMemberSelect").value;
+    let myId = sel;
+    let myName = "";
+
+    if (sel === "__NEW__") {
+      myName = $("joinNewName").value.trim();
+      const myUpi = $("joinNewUpi").value.trim();
+      if (!myName) { showToast("Apna naam likho.", "err"); return; }
+      myId = uid("m");
+      await ref.update({ [`members.${myId}`]: { id: myId, name: myName, upi: myUpi, active: true, isCreator: false } });
+      ref.collection("history").doc(uid("h")).set({
+        ts: Date.now(), actor: myName, type: "JOIN",
+        text: `${myName} naye dost ke roop mein trip mein jude.`
+      });
+    } else {
+      const m = liveData.members && liveData.members[sel];
+      if (!m) { showJoinError("Member list badal gayi hai, Room dubara dhundho."); return; }
+      myName = m.name;
+      if (!m.active) {
+        await ref.update({ [`members.${sel}.active`]: true });
+        ref.collection("history").doc(uid("h")).set({
+          ts: Date.now(), actor: myName, type: "REJOIN",
+          text: `${myName} ne trip dubara rejoin kiya.`
+        });
+        pushAlert(code, null, "REJOIN", `${myName} ne trip dubara rejoin kar liya!`, myId);
+      }
+    }
+
+    setPreferredCurrency(code, liveData.defaultCurrency === "NPR" ? "NPR" : "INR");
+    saveTripLocally(code, liveData.name, myId, myName);
+    closeModal("joinModal");
+    openTrip(code, myId);
+  } catch (e) {
+    showJoinError("Join error: " + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Trip Join Karo";
+  }
 });
 
-// Open & Listen to Active Trip
+// Active Trip Listeners
 function stopTripListeners() {
   unsubs.forEach(u => { try { u(); } catch {} });
   unsubs = [];
 }
 
-window.openTrip = function(code, memberId) {
+function openTrip(code, memberId) {
   stopTripListeners();
   activeCode = code;
   currentMemberId = memberId;
   seenAlertIds = getReadAlerts(code);
+  activeCatFilter = "ALL";
+  billCurrency = getPreferredCurrency(code, "INR");
   tripExpenses = [];
   tripHistory = [];
   tripAlerts = [];
 
-  $("homeView").classList.add("hidden");
-  $("tripView").classList.remove("hidden");
-  $("homeNavBtn").classList.remove("hidden");
-  $("notifBtn").classList.remove("hidden");
+  syncCatChipUI();
   switchTab("expenses");
+  setShellMode("trip");
 
   const ref = db.collection("trips").doc(code);
 
-  // 1. Trip Doc Listener
   unsubs.push(ref.onSnapshot(snap => {
     if (!snap.exists) {
       removeTripLocally(code);
-      showToast("Yeh trip sabhi dosto dwara delete ho chuka hai.");
+      showToast("Yeh trip permanently delete ho chuka hai.", "err");
       showHome();
       return;
     }
-    currentTrip = snap.data();
+    const data = snap.data() || {};
+    if (isTripMarkedDeleted(data)) {
+      removeTripLocally(code);
+      showToast("Yeh trip delete ho chuka hai.", "err");
+      showHome();
+      return;
+    }
+    currentTrip = data;
     const me = currentTrip.members && currentTrip.members[currentMemberId];
     if (me && !me.active) {
       removeTripLocally(code);
-      showToast("Tum is trip se remove/leave ho chuke ho.");
+      showToast("Aap is trip se leave/remove ho chuke ho.");
       showHome();
       return;
     }
     if (me) saveTripLocally(code, currentTrip.name, currentMemberId, me.name);
     renderTripAll();
-  }));
+  }, () => {}));
 
-  // 2. Expenses Listener
   unsubs.push(ref.collection("expenses").orderBy("createdAt", "desc").onSnapshot(snap => {
     tripExpenses = snap.docs.map(d => ({ id: d.id, _pending: d.metadata.hasPendingWrites, ...d.data() }));
     renderTripAll();
-  }));
+  }, () => {}));
 
-  // 3. History Listener
   unsubs.push(ref.collection("history").orderBy("ts", "desc").onSnapshot(snap => {
     tripHistory = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     renderHistory();
-  }));
+  }, () => {}));
 
-  // 4. Alerts Listener (Real-time Device & In-App Notifications)
   let firstAlertLoad = true;
   unsubs.push(ref.collection("alerts").orderBy("ts", "desc").limit(50).onSnapshot(snap => {
     tripAlerts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -883,8 +2029,8 @@ window.openTrip = function(code, memberId) {
       firstAlertLoad = false;
     }
     renderAlerts();
-  }));
-};
+  }, () => {}));
+}
 
 function isAlertForMe(a) {
   if (!currentMemberId) return false;
@@ -893,7 +2039,7 @@ function isAlertForMe(a) {
   return true;
 }
 
-function pushAlert(code, targetMemberId, kind, body, fromMemberId, extra={}) {
+function pushAlert(code, targetMemberId, kind, body, fromMemberId, extra = {}) {
   db.collection("trips").doc(code).collection("alerts").doc(uid("al")).set({
     ts: Date.now(),
     targetMemberId: targetMemberId || null,
@@ -903,8 +2049,8 @@ function pushAlert(code, targetMemberId, kind, body, fromMemberId, extra={}) {
     body,
     upiUrl: extra.upiUrl || "",
     upiId: extra.upiId || "",
-    amount: extra.amount || 0
-  });
+    amount: Number(extra.amount) || 0
+  }).catch(() => {});
 }
 
 async function fireDeviceNotification(a) {
@@ -936,75 +2082,107 @@ if ("serviceWorker" in navigator) {
   });
 }
 
-// Tabs
-document.querySelectorAll(".tab").forEach(t => {
-  t.addEventListener("click", () => switchTab(t.dataset.tab));
+// Navigation Tabs
+document.querySelectorAll(".nav-item").forEach(btn => {
+  btn.addEventListener("click", () => switchTab(btn.dataset.tab));
 });
+
 function switchTab(name) {
-  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+  activeTab = name;
+  document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
   $("tabExpenses").classList.toggle("hidden", name !== "expenses");
   $("tabSettle").classList.toggle("hidden", name !== "settle");
   $("tabMembers").classList.toggle("hidden", name !== "members");
   $("tabHistory").classList.toggle("hidden", name !== "history");
+  $("fabAddExp").classList.toggle("hidden", $("tripView").classList.contains("hidden") || (name !== "expenses" && name !== "settle"));
 }
 
-// Settlement Engine (Minimum Transactions Algorithm)
+// Display Currency Toggle
+document.querySelectorAll(".cur-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    billCurrency = btn.dataset.cur === "NPR" ? "NPR" : "INR";
+    if (activeCode) setPreferredCurrency(activeCode, billCurrency);
+    renderTripAll();
+  });
+});
+
+function syncCurToggleUI() {
+  document.querySelectorAll(".cur-btn").forEach(b => b.classList.toggle("active", b.dataset.cur === billCurrency));
+  $("nprUpiNote").classList.toggle("hidden", billCurrency !== "NPR");
+}
+
+// Category Filter Chips
+document.querySelectorAll("#catChipBar .cat-chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    activeCatFilter = chip.dataset.cat;
+    syncCatChipUI();
+    renderTripAll();
+  });
+});
+function syncCatChipUI() {
+  document.querySelectorAll("#catChipBar .cat-chip").forEach(c => c.classList.toggle("active", c.dataset.cat === activeCatFilter));
+}
+
+// Multi-Currency Settlement Engine (all math in INR base units)
 function calculateFinances() {
   const members = (currentTrip && currentTrip.members) ? currentTrip.members : {};
   const paidMap = {}, shareMap = {}, netMap = {};
   Object.keys(members).forEach(id => { paidMap[id] = 0; shareMap[id] = 0; netMap[id] = 0; });
 
-  let total = 0;
-  const catTotals = {};
+  let totalInr = 0;
+  const catTotalsInr = {};
 
   tripExpenses.forEach(e => {
-    const amt = Number(e.amount) || 0;
-    total += amt;
-    catTotals[e.category || "Other"] = (catTotals[e.category || "Other"] || 0) + amt;
-    if (e.paidBy) paidMap[e.paidBy] = (paidMap[e.paidBy] || 0) + amt;
-    const splits = e.splits || {};
-    Object.entries(splits).forEach(([mid, sh]) => {
+    const expInr = getExpInr(e);
+    totalInr += expInr;
+    const cat = e.category || "Other";
+    catTotalsInr[cat] = (catTotalsInr[cat] || 0) + expInr;
+    if (e.paidBy) paidMap[e.paidBy] = (paidMap[e.paidBy] || 0) + expInr;
+    const spInr = getExpSplitsInr(e);
+    Object.entries(spInr).forEach(([mid, sh]) => {
       shareMap[mid] = (shareMap[mid] || 0) + (Number(sh) || 0);
     });
   });
 
   Object.keys(members).forEach(id => {
-    netMap[id] = Math.round(((paidMap[id] || 0) - (shareMap[id] || 0)) * 100) / 100;
+    netMap[id] = round2((paidMap[id] || 0) - (shareMap[id] || 0));
   });
 
-  // Greedy min-cash-flow settlement
   const debtors = [], creditors = [];
   Object.entries(netMap).forEach(([id, val]) => {
     if (val < -0.5) debtors.push({ id, amt: -val });
     else if (val > 0.5) creditors.push({ id, amt: val });
   });
-  debtors.sort((a,b) => b.amt - a.amt);
-  creditors.sort((a,b) => b.amt - a.amt);
+  debtors.sort((a, b) => b.amt - a.amt);
+  creditors.sort((a, b) => b.amt - a.amt);
 
   const transfers = [];
   let i = 0, j = 0;
   while (i < debtors.length && j < creditors.length) {
-    const pay = Math.round(Math.min(debtors[i].amt, creditors[j].amt) * 100) / 100;
-    if (pay >= 0.5) {
+    const payInr = round2(Math.min(debtors[i].amt, creditors[j].amt));
+    if (payInr >= 0.5) {
       transfers.push({
         key: `${debtors[i].id}__${creditors[j].id}`,
         fromId: debtors[i].id,
         toId: creditors[j].id,
-        amount: pay
+        amountInINR: payInr
       });
     }
-    debtors[i].amt -= pay;
-    creditors[j].amt -= pay;
+    debtors[i].amt -= payInr;
+    creditors[j].amt -= payInr;
     if (debtors[i].amt < 0.5) i++;
     if (creditors[j].amt < 0.5) j++;
   }
 
-  return { total, catTotals, paidMap, shareMap, netMap, transfers };
+  return { totalInr, catTotalsInr, paidMap, shareMap, netMap, transfers };
 }
 
-function buildUpiUrl(upi, name, amount, tripName) {
-  if (!upi) return "";
-  const qs = `pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(name)}&am=${encodeURIComponent(Number(amount).toFixed(2))}&cu=INR&tn=${encodeURIComponent("TripHisab " + tripName)}`;
+// UPI Deep Link — ALWAYS strictly INR (cu=INR) for PhonePe/GPay/Paytm safety!
+function buildUpiUrl(upi, name, amountInINR, tripName) {
+  const cleanUpi = String(upi || "").trim();
+  const inrVal = Number(amountInINR) || 0;
+  if (!cleanUpi || inrVal <= 0) return "";
+  const qs = `pa=${encodeURIComponent(cleanUpi)}&pn=${encodeURIComponent(name || "Friend")}&am=${encodeURIComponent(inrVal.toFixed(2))}&cu=INR&tn=${encodeURIComponent("TripHisab " + (tripName || "Trip"))}`;
   if (/Android/i.test(navigator.userAgent)) {
     return `intent://pay?${qs}#Intent;scheme=upi;end`;
   }
@@ -1013,126 +2191,193 @@ function buildUpiUrl(upi, name, amount, tripName) {
 
 function renderTripAll() {
   if (!currentTrip) return;
+  syncCurToggleUI();
+
   const members = currentTrip.members || {};
-  const me = members[currentMemberId] || { name: "Guest" };
+  const me = members[currentMemberId] || { name: "Member" };
+  const rate = getTripRate(currentTrip);
   const fin = calculateFinances();
+  const otherCur = billCurrency === "INR" ? "NPR" : "INR";
 
   $("tripNameHead").textContent = currentTrip.name;
   $("tripCodePill").textContent = "Code: " + currentTrip.code;
   $("tripUserPill").textContent = "Main: " + me.name;
+  $("tripRatePill").textContent = `1₹ = ${rate}रू`;
   $("tripStatusPill").classList.toggle("hidden", !currentTrip.completed);
 
-  $("statTotal").textContent = fmtAmt(fin.total);
-  const myNet = fin.netMap[currentMemberId] || 0;
-  $("statMyNet").textContent = (myNet >= 0 ? "+" : "-") + fmtAmt(Math.abs(myNet));
-  $("statMyNet").style.color = myNet >= 0 ? "#6ee7b7" : "#fca5a5";
+  $("statTotal").textContent = fmtFromInr(fin.totalInr, billCurrency, currentTrip);
+  $("statTotalSub").textContent = `≈ ${fmtFromInr(fin.totalInr, otherCur, currentTrip)}`;
 
-  // Category Breakdown
-  const cats = Object.entries(fin.catTotals);
+  const myNetInr = fin.netMap[currentMemberId] || 0;
+  const myNetAbs = Math.abs(myNetInr);
+  $("statMyNet").textContent = (myNetAbs < 0.5 ? "" : (myNetInr > 0 ? "+" : "-")) + fmtFromInr(myNetAbs, billCurrency, currentTrip);
+  $("statMyNet").style.color = myNetAbs < 0.5 ? "#cbd5e1" : (myNetInr > 0 ? "#6ee7b7" : "#fda4af");
+  $("statMyNetSub").textContent = myNetAbs < 0.5 ? "Hisab barabar hai" : (myNetInr > 0 ? "Aapko milega" : "Aapko dena hai");
+
+  const cats = Object.entries(fin.catTotalsInr);
   $("catSummaryBar").innerHTML = cats.length
-    ? cats.map(([c,v]) => `<span class="pill" style="margin:2px;">${esc(c)}: <b>${fmtAmt(v)}</b></span>`).join(" ")
-    : `<span style="color:var(--muted);">Abhi koi kharch nahi juda hai. Neeche "+ Kharch Jodo" dabao.</span>`;
+    ? cats.map(([c, v]) => {
+        const ico = (CAT_META[c] && CAT_META[c].icon) || "🧾";
+        return `<span class="pill" style="margin:2px;">${ico} ${esc(c)}: <b class="num">${fmtFromInr(v, billCurrency, currentTrip)}</b></span>`;
+      }).join(" ")
+    : `<span style="color:var(--muted);">Abhi koi kharch nahi hai — neeche <b>+ Kharch Jodo</b> button dabao.</span>`;
 
   // Expenses List
-  const filter = $("catFilter").value;
-  const filtered = filter === "ALL" ? tripExpenses : tripExpenses.filter(e => (e.category || "Other") === filter);
-  $("expensesList").innerHTML = filtered.length ? filtered.map(e => {
+  const filtered = activeCatFilter === "ALL" ? tripExpenses : tripExpenses.filter(e => (e.category || "Other") === activeCatFilter);
+  const expEl = $("expensesList");
+  expEl.innerHTML = filtered.length ? filtered.map(e => {
     const payer = (members[e.paidBy] && members[e.paidBy].name) || "Unknown";
-    const splitSummary = Object.entries(e.splits || {})
-      .filter(([,v]) => Number(v) > 0)
-      .map(([mid,v]) => `${(members[mid] && members[mid].name) || "?"} (${fmtAmt(v)})`)
+    const cat = e.category || "Other";
+    const ico = (CAT_META[cat] && CAT_META[cat].icon) || "🧾";
+    const expCur = e.currency === "NPR" ? "NPR" : "INR";
+    const expInr = getExpInr(e);
+    const expRate = safeRate(e.rateToInr || rate);
+
+    const displayAmt = fmtFromInr(expInr, billCurrency, currentTrip);
+    const subTag = expCur !== billCurrency
+      ? (expCur === "NPR" ? `Orig: ${fmtCur(e.amount, "NPR")} (@${expRate})` : `Orig: ${fmtInr(e.amount)}`)
+      : (expCur === "NPR" ? `≈ ${fmtInr(expInr)}` : "");
+
+    const spInr = getExpSplitsInr(e);
+    const splitSummary = Object.entries(spInr)
+      .filter(([, v]) => Number(v) > 0)
+      .map(([mid, v]) => `${(members[mid] && members[mid].name) || "?"} (${fmtFromInr(v, billCurrency, currentTrip)})`)
       .join(", ");
+
     return `
       <div class="item">
-        <div class="item-top">
-          <div>
-            <div class="item-title">${esc(e.title)} ${e._pending ? '<span class="pill amber">Sync Pending</span>' : ''}</div>
-            <div class="item-meta">
-              <span class="pill">${esc(e.category || "Other")}</span> · Paid by <b>${esc(payer)}</b> · ${fmtTime(e.createdAt)}<br>
-              Split: ${esc(splitSummary)}
+        <div class="item-flex">
+          <div class="cat-ico">${ico}</div>
+          <div style="flex:1; min-width:0;">
+            <div class="item-top">
+              <div style="min-width:0;">
+                <div class="item-title">
+                  ${esc(e.title)}
+                  ${expCur === "NPR" ? '<span class="pill purple" style="padding:1px 6px; font-size:9.5px;">NPR</span>' : ''}
+                  ${e._pending ? '<span class="pill amber" style="padding:1px 6px; font-size:9.5px;">Sync Pending</span>' : ''}
+                </div>
+                <div class="item-meta">Paid by <b>${esc(payer)}</b> · ${fmtTime(e.createdAt)}</div>
+              </div>
+              <div class="item-amt-col">
+                <div class="item-amt num">${displayAmt}</div>
+                ${subTag ? `<div class="item-amt-sub num">${esc(subTag)}</div>` : ''}
+              </div>
+            </div>
+            <div class="item-meta" style="margin-top:5px;">Split: ${esc(splitSummary)}</div>
+            <div class="item-actions">
+              <button class="btn-ghost btn-sm" data-edit-exp="${esc(e.id)}" type="button">Edit</button>
+              <button class="btn-soft-red btn-sm" data-del-exp="${esc(e.id)}" type="button">Delete</button>
             </div>
           </div>
-          <div class="item-amt">${fmtAmt(e.amount)}</div>
-        </div>
-        <div class="item-actions">
-          <button class="btn-ghost btn-sm" onclick="openEditExpense('${esc(e.id)}')" type="button">Edit</button>
-          <button class="btn-red btn-sm" onclick="deleteExpense('${esc(e.id)}')" type="button">Delete</button>
         </div>
       </div>`;
-  }).join("") : `<div class="item" style="text-align:center; color:var(--muted);">Koi expense nahi mila.</div>`;
+  }).join("") : `<div class="empty-box">Is category mein abhi koi kharch nahi hai.</div>`;
+
+  expEl.querySelectorAll("[data-edit-exp]").forEach(b => b.addEventListener("click", () => openEditExpense(b.dataset.editExp)));
+  expEl.querySelectorAll("[data-del-exp]").forEach(b => b.addEventListener("click", () => deleteExpense(b.dataset.delExp)));
 
   // Settlements List
   const paidSett = currentTrip.paidSettlements || {};
-  $("settlementsList").innerHTML = fin.transfers.length ? fin.transfers.map(tr => {
+  const setEl = $("settlementsList");
+  setEl.innerHTML = fin.transfers.length ? fin.transfers.map(tr => {
     const fromM = members[tr.fromId] || { name: "?", active: false };
     const toM = members[tr.toId] || { name: "?", upi: "" };
     const isPaid = !!paidSett[tr.key];
-    const upiUrl = buildUpiUrl(toM.upi, toM.name, tr.amount, currentTrip.name);
+    const upiUrl = buildUpiUrl(toM.upi, toM.name, tr.amountInINR, currentTrip.name);
+    const dispAmt = fmtFromInr(tr.amountInINR, billCurrency, currentTrip);
+    const altAmt = billCurrency === "NPR" ? `UPI: ${fmtInr(tr.amountInINR)}` : `≈ ${fmtFromInr(tr.amountInINR, "NPR", currentTrip)}`;
     const waText = encodeURIComponent(
-      `TripHisab (${currentTrip.name}): ${fromM.name}, aapko ${toM.name} ko ${fmtAmt(tr.amount)} dene hain.${toM.upi ? "\nUPI ID: " + toM.upi : ""}`
+      `TripHisab (${currentTrip.name}): ${fromM.name}, aapko ${toM.name} ko ${fmtInr(tr.amountInINR)} (≈ ${fmtFromInr(tr.amountInINR, "NPR", currentTrip)}) dene hain.${toM.upi ? "\nUPI ID: " + toM.upi : ""}`
     );
+
     return `
-      <div class="item" style="${isPaid ? 'opacity:0.65; border-color:var(--green);' : ''}">
+      <div class="item" style="${isPaid ? 'opacity:0.62; border-color:rgba(16,185,129,0.5);' : ''}">
         <div class="item-top">
           <div>
             <div class="item-title">
-              ${esc(fromM.name)} &rarr; ${esc(toM.name)}
+              ${esc(fromM.name)} <span style="color:var(--sky);">&rarr;</span> ${esc(toM.name)}
               ${isPaid ? '<span class="pill green">PAID</span>' : ''}
               ${!fromM.active ? '<span class="pill red">Left</span>' : ''}
             </div>
             <div class="item-meta">
-              ${toM.upi ? `Receiver UPI: <b>${esc(toM.upi)}</b>` : 'Receiver UPI ID add nahi hai'}
+              ${toM.upi ? `UPI: <b>${esc(toM.upi)}</b>` : 'Receiver UPI ID add nahi hai'}
             </div>
           </div>
-          <div class="item-amt" style="color:${isPaid ? '#6ee7b7' : '#fde68a'};">${fmtAmt(tr.amount)}</div>
+          <div class="item-amt-col">
+            <div class="item-amt num" style="color:${isPaid ? '#6ee7b7' : '#fde68a'};">${dispAmt}</div>
+            <div class="item-amt-sub num">${esc(altAmt)}</div>
+          </div>
         </div>
         <div class="item-actions">
-          ${!isPaid && upiUrl ? `<a class="btn btn-green btn-sm" href="${upiUrl}">Pay Now (UPI)</a>` : ''}
-          ${toM.upi ? `<button class="btn-ghost btn-sm" onclick="copyText('${esc(toM.upi)}','UPI ID copy ho gayi!')" type="button">Copy UPI</button>` : ''}
-          ${!isPaid && fromM.active ? `<button class="btn-amber btn-sm" onclick="sendReminder('${esc(tr.fromId)}','${esc(tr.toId)}',${tr.amount})" type="button">Remind Again</button>` : ''}
-          ${!isPaid ? `<a class="btn btn-ghost btn-sm" target="_blank" href="https://wa.me/?text=${waText}">WhatsApp</a>` : ''}
-          <button class="btn-blue btn-sm" onclick="toggleSettlementPaid('${esc(tr.key)}',${!isPaid},'${esc(fromM.name)}','${esc(toM.name)}',${tr.amount})" type="button">${isPaid ? 'Unmark' : 'Mark Paid'}</button>
+          ${!isPaid && upiUrl ? `<a class="btn btn-green btn-sm" href="${esc(upiUrl)}">Pay ${fmtInr(tr.amountInINR)} (UPI)</a>` : ''}
+          ${toM.upi ? `<button class="btn-ghost btn-sm" data-copy="${esc(toM.upi)}" data-copy-msg="UPI ID copy ho gayi!" type="button">Copy UPI</button>` : ''}
+          ${!isPaid && fromM.active ? `<button class="btn-amber btn-sm" data-remind-from="${esc(tr.fromId)}" data-remind-to="${esc(tr.toId)}" data-remind-inr="${tr.amountInINR}" type="button">Remind</button>` : ''}
+          ${!isPaid ? `<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text=${waText}">WhatsApp</a>` : ''}
+          <button class="btn-blue btn-sm" data-settle-key="${esc(tr.key)}" data-settle-paid="${!isPaid}" data-settle-from="${esc(fromM.name)}" data-settle-to="${esc(toM.name)}" data-settle-inr="${tr.amountInINR}" type="button">${isPaid ? 'Unmark' : 'Mark Paid'}</button>
         </div>
       </div>`;
-  }).join("") : `<div class="item" style="text-align:center; color:#6ee7b7;">Sabka hisab barabar hai — koi lena-dena baaki nahi!</div>`;
+  }).join("") : `<div class="empty-box" style="color:#6ee7b7; border-color:rgba(16,185,129,0.4);">✅ Sabka hisab barabar hai — koi lena-dena baaki nahi!</div>`;
+
+  setEl.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => copyText(b.dataset.copy, b.dataset.copyMsg)));
+  setEl.querySelectorAll("[data-remind-from]").forEach(b => b.addEventListener("click", () => sendReminder(b.dataset.remindFrom, b.dataset.remindTo, Number(b.dataset.remindInr))));
+  setEl.querySelectorAll("[data-settle-key]").forEach(b => b.addEventListener("click", () => toggleSettlementPaid(b.dataset.settleKey, b.dataset.settlePaid === "true", b.dataset.settleFrom, b.dataset.settleTo, Number(b.dataset.settleInr))));
 
   // Individual Balances
   $("balancesList").innerHTML = Object.values(members).map(m => {
-    const net = fin.netMap[m.id] || 0;
+    const netInr = fin.netMap[m.id] || 0;
+    const absInr = Math.abs(netInr);
     return `
-      <div class="item" style="display:flex; justify-content:space-between; align-items:center;">
-        <div>
+      <div class="item" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div style="min-width:0;">
           <div class="item-title">${esc(m.name)} ${m.active ? '' : '<span class="pill red">Left</span>'}</div>
-          <div class="item-meta">Diya: ${fmtAmt(fin.paidMap[m.id]||0)} · Kharch: ${fmtAmt(fin.shareMap[m.id]||0)}</div>
+          <div class="item-meta num">Diya: ${fmtFromInr(fin.paidMap[m.id] || 0)} · Hissa: ${fmtFromInr(fin.shareMap[m.id] || 0)}</div>
         </div>
-        <div style="font-weight:800; color:${net >= 0 ? '#6ee7b7' : '#fca5a5'};">${net >= 0 ? '+' : '-'}${fmtAmt(Math.abs(net))}</div>
+        <div class="num" style="text-align:right; flex-shrink:0; font-weight:800; color:${absInr < 0.5 ? '#cbd5e1' : (netInr > 0 ? '#6ee7b7' : '#fda4af')};">
+          ${absInr < 0.5 ? '' : (netInr > 0 ? '+' : '-')}${fmtFromInr(absInr)}
+          <div class="item-amt-sub">${absInr < 0.5 ? 'Settled' : (netInr > 0 ? 'Milega' : 'Dena')}</div>
+        </div>
       </div>`;
   }).join("");
 
   // Members List
-  $("membersList").innerHTML = Object.values(members).map(m => `
+  const memEl = $("membersList");
+  memEl.innerHTML = Object.values(members).map(m => `
     <div class="item">
-      <div class="item-top">
-        <div>
-          <div class="item-title">${esc(m.name)} ${m.id === currentMemberId ? '<span class="pill blue">You</span>' : ''} ${m.active ? '<span class="pill green">Active</span>' : '<span class="pill red">Left/Deleted</span>'}</div>
-          <div class="item-meta">UPI: ${m.upi ? esc(m.upi) : 'Not added'}</div>
+      <div class="item-top" style="align-items:center;">
+        <div style="display:flex; gap:10px; align-items:center; min-width:0;">
+          <div class="trip-avatar" style="width:38px; height:38px; font-size:14px; border-radius:11px; ${m.active ? '' : 'opacity:0.45;'}">${esc(initials(m.name))}</div>
+          <div style="min-width:0;">
+            <div class="item-title">${esc(m.name)} ${m.id === currentMemberId ? '<span class="pill blue">You</span>' : ''} ${m.active ? '<span class="pill green">Active</span>' : '<span class="pill red">Left</span>'}</div>
+            <div class="item-meta truncate">UPI: ${m.upi ? esc(m.upi) : 'Not added'}</div>
+          </div>
         </div>
-        <div style="display:flex; gap:6px;">
-          <button class="btn-ghost btn-sm" onclick="openEditMember('${esc(m.id)}')" type="button">Edit</button>
-          ${!m.active ? `<button class="btn-green btn-sm" onclick="reactivateMember('${esc(m.id)}')" type="button">Re-Add</button>` : ''}
+        <div style="display:flex; gap:6px; flex-shrink:0;">
+          <button class="btn-ghost btn-sm" data-edit-mem="${esc(m.id)}" type="button">Edit</button>
+          ${!m.active ? `<button class="btn-green btn-sm" data-react-mem="${esc(m.id)}" type="button">Re-Add</button>` : ''}
         </div>
       </div>
     </div>
   `).join("");
+  memEl.querySelectorAll("[data-edit-mem]").forEach(b => b.addEventListener("click", () => openEditMember(b.dataset.editMem)));
+  memEl.querySelectorAll("[data-react-mem]").forEach(b => b.addEventListener("click", () => reactivateMember(b.dataset.reactMem)));
 }
 
 function renderHistory() {
+  const pillColor = t => {
+    if (t === "DELETE" || t === "LEAVE" || t === "ARCHIVE") return "red";
+    if (t === "ADD" || t === "CREATE" || t === "RESTORE" || t === "SETTLE") return "green";
+    if (t === "EDIT" || t === "RATE") return "amber";
+    return "blue";
+  };
   $("historyList").innerHTML = tripHistory.length ? tripHistory.map(h => `
     <div class="item">
-      <div class="item-title" style="font-size:13px;">${esc(h.text)}</div>
-      <div class="item-meta">${esc(h.type || "LOG")} · By <b>${esc(h.actor || "?")}</b> · ${fmtTime(h.ts)}</div>
+      <div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start;">
+        <div class="item-title" style="font-size:13px;">${esc(h.text)}</div>
+        <span class="pill ${pillColor(h.type)}">${esc(h.type || "LOG")}</span>
+      </div>
+      <div class="item-meta">By <b>${esc(h.actor || "?")}</b> · ${fmtTime(h.ts)}</div>
     </div>
-  `).join("") : `<div class="item" style="text-align:center; color:var(--muted);">Abhi koi history nahi hai.</div>`;
+  `).join("") : `<div class="empty-box">Abhi koi history nahi hai.</div>`;
 }
 
 function renderAlerts() {
@@ -1142,33 +2387,56 @@ function renderAlerts() {
   $("notifBadge").textContent = unread;
   $("notifBadge").classList.toggle("hidden", unread === 0);
 
-  $("notifList").innerHTML = mine.length ? mine.map(a => `
+  const el = $("notifList");
+  el.innerHTML = mine.length ? mine.map(a => `
     <div class="item">
-      <div class="item-title" style="font-size:13px;">${esc(a.title || "Alert")}</div>
-      <div class="item-meta" style="color:#e2e8f0; margin-top:4px;">${esc(a.body)}</div>
+      <div class="item-title" style="font-size:13.5px;">${esc(a.title || "Alert")}</div>
+      <div class="item-meta" style="color:var(--text-soft); margin-top:4px;">${esc(a.body)}</div>
       <div class="item-meta">${fmtTime(a.ts)}</div>
       ${a.upiUrl ? `
         <div class="item-actions">
-          <a class="btn btn-green btn-sm" href="${a.upiUrl}">Pay ${fmtAmt(a.amount)} Now (UPI)</a>
-          ${a.upiId ? `<button class="btn-ghost btn-sm" onclick="copyText('${esc(a.upiId)}','UPI copy ho gayi!')" type="button">Copy UPI</button>` : ''}
+          <a class="btn btn-green btn-sm" href="${esc(a.upiUrl)}">Pay ${fmtInr(a.amount)} (UPI)</a>
+          ${a.upiId ? `<button class="btn-ghost btn-sm" data-copy-al="${esc(a.upiId)}" type="button">Copy UPI</button>` : ''}
         </div>` : ''}
     </div>
-  `).join("") : `<div class="item" style="text-align:center; color:var(--muted);">Abhi koi notification nahi hai.</div>`;
+  `).join("") : `<div class="empty-box">Abhi koi notification nahi hai.</div>`;
+  el.querySelectorAll("[data-copy-al]").forEach(b => b.addEventListener("click", () => copyText(b.dataset.copyAl, "UPI copy ho gayi!")));
 }
 
-// Expense Add / Edit / Delete
-function buildSplitUI(mode, existingSplits={}) {
+// Expense Add / Edit / Delete (Multi-Currency INR/NPR)
+function activeExpRate() {
+  const custom = Number($("expCustomRate").value);
+  if (!$("expRateOverrideBox").classList.contains("hidden") && custom > 0) {
+    return safeRate(custom);
+  }
+  return getTripRate(currentTrip);
+}
+
+function updateExpFxPreview() {
+  const amt = Number($("expAmount").value) || 0;
+  const cur = $("expCurrency").value === "NPR" ? "NPR" : "INR";
+  const rate = activeExpRate();
+  const box = $("expFxPreview");
+  if (amt <= 0) { box.classList.add("hidden"); return; }
+  const otherCur = cur === "NPR" ? "INR" : "NPR";
+  const converted = cur === "NPR" ? amt / rate : amt * rate;
+  $("expFxText").textContent = `${fmtCur(amt, cur)} ≈ ${fmtCur(converted, otherCur)} (1₹ = ${rate}रू)`;
+  box.classList.remove("hidden");
+}
+
+function buildSplitUI(mode, existingSplits = {}) {
   const mems = Object.values(currentTrip.members || {});
   const box = $("splitMembersBox");
+  const cur = $("expCurrency").value === "NPR" ? "NPR" : "INR";
   const totalAmt = Number($("expAmount").value) || 0;
 
   if (mode === "equal") {
     const activeMems = mems.filter(m => m.active);
     const each = activeMems.length ? (totalAmt / activeMems.length) : 0;
     box.innerHTML = activeMems.map(m => `
-      <div class="chk-item"><span>${esc(m.name)}</span><b>${fmtAmt(each)}</b></div>
+      <div class="chk-item"><span>${esc(m.name)}</span><b class="num">${fmtCur(each, cur)}</b></div>
     `).join("");
-    $("splitSumHint").textContent = `${activeMems.length} active dosto mein barabar batega.`;
+    $("splitSumHint").textContent = `${activeMems.length} active dosto mein barabar batega (${cur}).`;
   } else if (mode === "selected") {
     box.innerHTML = mems.map(m => {
       const checked = Object.keys(existingSplits).length ? (Number(existingSplits[m.id]) > 0) : m.active;
@@ -1178,7 +2446,7 @@ function buildSplitUI(mode, existingSplits={}) {
             <input type="checkbox" class="sp-chk" value="${esc(m.id)}" ${checked ? "checked" : ""}>
             <span>${esc(m.name)}</span>
           </span>
-          <span class="sp-each"></span>
+          <span class="sp-each num"></span>
         </label>`;
     }).join("");
     updateSelectedSplitHint();
@@ -1187,7 +2455,7 @@ function buildSplitUI(mode, existingSplits={}) {
     box.innerHTML = mems.map(m => `
       <div class="chk-item">
         <span>${esc(m.name)}</span>
-        <input type="number" inputmode="decimal" class="chk-custom-amt" data-mid="${esc(m.id)}" placeholder="0" value="${existingSplits[m.id] || ""}">
+        <input type="number" step="0.01" inputmode="decimal" class="chk-custom-amt num" data-mid="${esc(m.id)}" placeholder="0" value="${existingSplits[m.id] || ""}">
       </div>
     `).join("");
     updateCustomSplitHint();
@@ -1196,47 +2464,74 @@ function buildSplitUI(mode, existingSplits={}) {
 }
 
 function updateSelectedSplitHint() {
+  const cur = $("expCurrency").value === "NPR" ? "NPR" : "INR";
   const totalAmt = Number($("expAmount").value) || 0;
   const chks = [...document.querySelectorAll(".sp-chk:checked")];
   const each = chks.length ? (totalAmt / chks.length) : 0;
   document.querySelectorAll("#splitMembersBox .chk-item").forEach(row => {
     const c = row.querySelector(".sp-chk");
-    row.querySelector(".sp-each").textContent = c.checked ? fmtAmt(each) : "₹0";
+    row.querySelector(".sp-each").textContent = c.checked ? fmtCur(each, cur) : curSym(cur) + "0";
   });
-  $("splitSumHint").textContent = chks.length ? `${chks.length} dosto mein ${fmtAmt(each)} each.` : "Kam se kam 1 dost tick karo.";
+  $("splitSumHint").textContent = chks.length ? `${chks.length} dosto mein ${fmtCur(each, cur)} each.` : "Kam se kam 1 dost select karo.";
 }
 
 function updateCustomSplitHint() {
+  const cur = $("expCurrency").value === "NPR" ? "NPR" : "INR";
   const totalAmt = Number($("expAmount").value) || 0;
   let sum = 0;
   document.querySelectorAll(".chk-custom-amt").forEach(i => sum += (Number(i.value) || 0));
-  const diff = Math.round((totalAmt - sum) * 100) / 100;
-  $("splitSumHint").textContent = diff === 0
-    ? `Total match ho gaya (${fmtAmt(sum)})!`
-    : `Entered: ${fmtAmt(sum)} / Total: ${fmtAmt(totalAmt)} (Diff: ${fmtAmt(diff)})`;
+  const diff = round2(totalAmt - sum);
+  $("splitSumHint").textContent = Math.abs(diff) < 0.01
+    ? `Total match ho gaya (${fmtCur(sum, cur)})!`
+    : `Entered: ${fmtCur(sum, cur)} / Total: ${fmtCur(totalAmt, cur)} (Diff: ${fmtCur(diff, cur)})`;
 }
 
-function openExpenseModal(exp=null) {
+function openExpenseModal(exp = null) {
   editingExpId = exp ? exp.id : null;
   $("expModalTitle").textContent = exp ? "Kharch Edit Karo" : "Naya Kharch Jodo";
   const mems = Object.values(currentTrip.members || {});
   $("expPaidBy").innerHTML = mems.map(m => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("");
+
+  const tripDefaultCur = currentTrip.defaultCurrency === "NPR" ? "NPR" : "INR";
+  const entryCur = exp ? (exp.currency === "NPR" ? "NPR" : "INR") : getLastEntryCurrency(activeCode, tripDefaultCur);
+
   $("expAmount").value = exp ? exp.amount : "";
+  $("expCurrency").value = entryCur;
   $("expTitle").value = exp ? exp.title : "";
   $("expCat").value = exp ? (exp.category || "Food") : "Food";
   $("expPaidBy").value = exp ? exp.paidBy : currentMemberId;
   $("expSplitMode").value = exp ? (exp.splitMode || "equal") : "equal";
+
+  const tripRate = getTripRate(currentTrip);
+  const expRate = exp && exp.rateToInr ? safeRate(exp.rateToInr) : tripRate;
+  $("expCustomRate").value = expRate.toFixed(2);
+  $("expRateOverrideBox").classList.toggle("hidden", !(exp && Math.abs(expRate - tripRate) > 0.001));
+
+  updateExpFxPreview();
   buildSplitUI($("expSplitMode").value, exp ? (exp.splits || {}) : {});
   openModal("expModal");
 }
 
+$("toggleExpRateOverride").addEventListener("click", () => {
+  $("expRateOverrideBox").classList.toggle("hidden");
+  updateExpFxPreview();
+});
+$("expCustomRate").addEventListener("input", updateExpFxPreview);
 $("fabAddExp").addEventListener("click", () => openExpenseModal(null));
-window.openEditExpense = id => {
+function openEditExpense(id) {
   const exp = tripExpenses.find(e => e.id === id);
   if (exp) openExpenseModal(exp);
-};
+}
 $("expSplitMode").addEventListener("change", () => buildSplitUI($("expSplitMode").value));
+$("expCurrency").addEventListener("change", () => {
+  updateExpFxPreview();
+  const m = $("expSplitMode").value;
+  if (m === "equal") buildSplitUI("equal");
+  else if (m === "selected") updateSelectedSplitHint();
+  else updateCustomSplitHint();
+});
 $("expAmount").addEventListener("input", () => {
+  updateExpFxPreview();
   const m = $("expSplitMode").value;
   if (m === "equal") buildSplitUI("equal");
   else if (m === "selected") updateSelectedSplitHint();
@@ -1244,88 +2539,183 @@ $("expAmount").addEventListener("input", () => {
 });
 
 $("saveExpBtn").addEventListener("click", () => {
-  const amt = Math.round((Number($("expAmount").value) || 0) * 100) / 100;
+  const amt = round2(Number($("expAmount").value) || 0);
+  const cur = $("expCurrency").value === "NPR" ? "NPR" : "INR";
+  const rateToInr = activeExpRate();
   const title = $("expTitle").value.trim();
   const cat = $("expCat").value;
   const paidBy = $("expPaidBy").value;
   const mode = $("expSplitMode").value;
 
-  if (amt <= 0 || !title) { showToast("Amount aur description daalo."); return; }
+  if (amt <= 0 || !title) { showToast("Amount aur description daalo.", "err"); return; }
 
   const splits = {};
   const mems = Object.values(currentTrip.members || {});
   if (mode === "equal") {
     const act = mems.filter(m => m.active);
     if (!act.length) return;
-    const each = Math.round((amt / act.length) * 100) / 100;
+    const each = round2(amt / act.length);
     act.forEach((m, idx) => {
-      splits[m.id] = idx === act.length - 1 ? Math.round((amt - each * (act.length - 1)) * 100) / 100 : each;
+      splits[m.id] = idx === act.length - 1 ? round2(amt - each * (act.length - 1)) : each;
     });
   } else if (mode === "selected") {
     const ids = [...document.querySelectorAll(".sp-chk:checked")].map(c => c.value);
-    if (!ids.length) { showToast("Kam se kam 1 dost select karo."); return; }
-    const each = Math.round((amt / ids.length) * 100) / 100;
+    if (!ids.length) { showToast("Kam se kam 1 dost select karo.", "err"); return; }
+    const each = round2(amt / ids.length);
     ids.forEach((id, idx) => {
-      splits[id] = idx === ids.length - 1 ? Math.round((amt - each * (ids.length - 1)) * 100) / 100 : each;
+      splits[id] = idx === ids.length - 1 ? round2(amt - each * (ids.length - 1)) : each;
     });
   } else {
     let sum = 0;
     document.querySelectorAll(".chk-custom-amt").forEach(i => {
-      const v = Math.round((Number(i.value) || 0) * 100) / 100;
+      const v = round2(Number(i.value) || 0);
       if (v > 0) { splits[i.dataset.mid] = v; sum += v; }
     });
-    if (Math.abs(sum - amt) > 0.5) { showToast(`Custom split ka total ${fmtAmt(amt)} hona chahiye!`); return; }
+    if (Math.abs(sum - amt) > 0.5) { showToast(`Custom split ka total ${fmtCur(amt, cur)} hona chahiye!`, "err"); return; }
   }
+
+  const amountInINR = Number(toInr(amt, cur, rateToInr).toFixed(4));
+  const splitsInINR = {};
+  Object.entries(splits).forEach(([mid, v]) => {
+    splitsInINR[mid] = Number(toInr(v, cur, rateToInr).toFixed(4));
+  });
+
+  setLastEntryCurrency(activeCode, cur);
 
   const meName = (currentTrip.members[currentMemberId] || {}).name || "User";
   const payerName = (currentTrip.members[paidBy] || {}).name || "User";
   const ref = db.collection("trips").doc(activeCode);
+  const logAmt = cur === "NPR" ? `${fmtCur(amt, "NPR")} (≈ ${fmtInr(amountInINR)})` : fmtInr(amt);
+
+  const payload = {
+    amount: amt, currency: cur, rateToInr, amountInINR,
+    title, category: cat, paidBy, splitMode: mode, splits, splitsInINR
+  };
 
   if (editingExpId) {
     const old = tripExpenses.find(e => e.id === editingExpId);
-    ref.collection("expenses").doc(editingExpId).update({
-      amount: amt, title, category: cat, paidBy, splitMode: mode, splits, updatedAt: Date.now()
-    });
+    const oldAmtLabel = old ? fmtCur(old.amount, old.currency === "NPR" ? "NPR" : "INR") : "";
+    ref.collection("expenses").doc(editingExpId).update({ ...payload, updatedAt: Date.now() });
     ref.collection("history").doc(uid("h")).set({
       ts: Date.now(), actor: meName, type: "EDIT",
-      text: `${meName} ne "${old ? old.title : title}" EDIT kiya: ${old ? fmtAmt(old.amount) : ""} -> ${fmtAmt(amt)} (${title}, Paid by ${payerName})`
+      text: `${meName} ne "${old ? old.title : title}" EDIT kiya: ${oldAmtLabel} -> ${logAmt} (${title}, Paid by ${payerName})`
     });
-    showToast("Expense update ho gaya (History mein recorded)!");
+    showToast("Expense update ho gaya!", "ok");
   } else {
-    const expId = uid("e");
-    ref.collection("expenses").doc(expId).set({
-      amount: amt, title, category: cat, paidBy, splitMode: mode, splits,
-      createdBy: currentMemberId, createdAt: Date.now()
+    ref.collection("expenses").doc(uid("e")).set({
+      ...payload, createdBy: currentMemberId, createdAt: Date.now()
     });
     ref.collection("history").doc(uid("h")).set({
       ts: Date.now(), actor: meName, type: "ADD",
-      text: `${meName} ne ${fmtAmt(amt)} "${title}" add kiya (Paid by ${payerName})`
+      text: `${meName} ne ${logAmt} "${title}" add kiya (Paid by ${payerName})`
     });
-    pushAlert(activeCode, null, "EXPENSE", `${meName} ne ${fmtAmt(amt)} "${title}" add kiya (Paid by ${payerName})`, currentMemberId, {
-      title: `Naya Kharch: ${fmtAmt(amt)}`
+    pushAlert(activeCode, null, "EXPENSE", `${meName} ne ${logAmt} "${title}" add kiya (Paid by ${payerName})`, currentMemberId, {
+      title: `Naya Kharch: ${fmtCur(amt, cur)}`
     });
-    showToast("Kharch save ho gaya!");
+    showToast("Kharch save ho gaya!", "ok");
   }
 
   closeModal("expModal");
 });
 
-window.deleteExpense = function(id) {
+async function deleteExpense(id) {
   const exp = tripExpenses.find(e => e.id === id);
   if (!exp) return;
-  if (!confirm(`"${exp.title}" (${fmtAmt(exp.amount)}) delete karna hai? History mein record rahega.`)) return;
+  const cur = exp.currency === "NPR" ? "NPR" : "INR";
+  const ok = await appDialog({
+    title: "Kharch Delete Karein?",
+    msg: `"${exp.title}" (${fmtCur(exp.amount, cur)}) delete karna hai? History Log mein permanent record rahega.`,
+    okText: "Delete",
+    okClass: "btn-red"
+  });
+  if (!ok) return;
+
   const meName = (currentTrip.members[currentMemberId] || {}).name || "User";
   const payerName = (currentTrip.members[exp.paidBy] || {}).name || "?";
   const ref = db.collection("trips").doc(activeCode);
   ref.collection("expenses").doc(id).delete();
   ref.collection("history").doc(uid("h")).set({
     ts: Date.now(), actor: meName, type: "DELETE",
-    text: `${meName} ne "${exp.title}" ${fmtAmt(exp.amount)} (Paid by ${payerName}) DELETE kiya.`
+    text: `${meName} ne "${exp.title}" ${fmtCur(exp.amount, cur)} (Paid by ${payerName}) DELETE kiya.`
   });
-  showToast("Deleted (History mein permanent save ho gaya).");
-};
+  showToast("Deleted (History mein safe hai).");
+}
 
-// Trip Complete & Payment Reminders
+// Trip Settings Modal
+function openTripSettingsModal() {
+  if (!currentTrip) return;
+  $("setTripName").value = currentTrip.name || "";
+  $("setDefaultCurrency").value = currentTrip.defaultCurrency === "NPR" ? "NPR" : "INR";
+  $("setNprRate").value = getTripRate(currentTrip).toFixed(2);
+  openModal("tripSettingsModal");
+}
+$("tripSettingsBtn").addEventListener("click", openTripSettingsModal);
+$("openSettingsFromTabBtn").addEventListener("click", openTripSettingsModal);
+$("tripRatePill").addEventListener("click", openTripSettingsModal);
+
+$("saveTripSettingsBtn").addEventListener("click", async () => {
+  if (!currentTrip) return;
+  const name = $("setTripName").value.trim() || currentTrip.name;
+  const defCur = $("setDefaultCurrency").value === "NPR" ? "NPR" : "INR";
+  const rate = safeRate($("setNprRate").value);
+  const meName = (currentTrip.members[currentMemberId] || {}).name || "User";
+
+  try {
+    const ref = db.collection("trips").doc(activeCode);
+    await ref.update({ name, defaultCurrency: defCur, nprRate: rate });
+    ref.collection("history").doc(uid("h")).set({
+      ts: Date.now(), actor: meName, type: "RATE",
+      text: `${meName} ne trip settings update kiye (Name: "${name}", 1 INR = ${rate} NPR, Default: ${defCur}).`
+    });
+    saveTripLocally(activeCode, name, currentMemberId, meName);
+    closeModal("tripSettingsModal");
+    showToast("Trip settings save ho gayi!", "ok");
+  } catch (e) {
+    showToast("Error: " + e.message, "err");
+  }
+});
+
+$("recalcNprBtn").addEventListener("click", async () => {
+  if (!currentTrip) return;
+  const rate = safeRate($("setNprRate").value);
+  const nprExps = tripExpenses.filter(e => e.currency === "NPR");
+  if (!nprExps.length) { showToast("Abhi koi NPR kharch nahi hai."); return; }
+  const ok = await appDialog({
+    title: "Purane NPR Kharch Recalculate?",
+    msg: `${nprExps.length} purane NPR kharch ko naye rate (1 INR = ${rate} NPR) par recalculate karein?`,
+    okText: "Recalculate",
+    okClass: "btn-amber"
+  });
+  if (!ok) return;
+
+  try {
+    const ref = db.collection("trips").doc(activeCode);
+    for (let i = 0; i < nprExps.length; i += 350) {
+      const batch = db.batch();
+      nprExps.slice(i, i + 350).forEach(e => {
+        const amountInINR = Number(toInr(e.amount, "NPR", rate).toFixed(4));
+        const splitsInINR = {};
+        Object.entries(e.splits || {}).forEach(([mid, v]) => {
+          splitsInINR[mid] = Number(toInr(v, "NPR", rate).toFixed(4));
+        });
+        batch.update(ref.collection("expenses").doc(e.id), { rateToInr: rate, amountInINR, splitsInINR });
+      });
+      await batch.commit();
+    }
+    await ref.update({ nprRate: rate });
+    const meName = (currentTrip.members[currentMemberId] || {}).name || "User";
+    ref.collection("history").doc(uid("h")).set({
+      ts: Date.now(), actor: meName, type: "RATE",
+      text: `${meName} ne ${nprExps.length} NPR kharch ko 1 INR = ${rate} NPR par recalculate kiya.`
+    });
+    closeModal("tripSettingsModal");
+    showToast("Saare NPR kharch update ho gaye!", "ok");
+  } catch (e) {
+    showToast("Recalc error: " + e.message, "err");
+  }
+});
+
+// Trip Complete & Reminders (Strictly INR for UPI!)
 $("tripCompleteBtn").addEventListener("click", () => {
   if (!currentTrip) return;
   const fin = calculateFinances();
@@ -1341,11 +2731,11 @@ $("tripCompleteBtn").addEventListener("click", () => {
     const fromM = members[tr.fromId];
     const toM = members[tr.toId];
     if (!fromM || !fromM.active || !toM) return;
-    const upiUrl = buildUpiUrl(toM.upi, toM.name, tr.amount, currentTrip.name);
-    const body = `Trip Complete! Aapko ${toM.name} ko ${fmtAmt(tr.amount)} dene hain.${toM.upi ? ` UPI: ${toM.upi} — Pay karne ke liye tap karo.` : ""}`;
+    const upiUrl = buildUpiUrl(toM.upi, toM.name, tr.amountInINR, currentTrip.name);
+    const body = `Trip Complete! Aapko ${toM.name} ko ${fmtInr(tr.amountInINR)} (≈ ${fmtFromInr(tr.amountInINR, "NPR", currentTrip)}) dene hain.${toM.upi ? ` UPI: ${toM.upi}` : ""}`;
     pushAlert(activeCode, tr.fromId, "PAYMENT", body, currentMemberId, {
-      title: `Pay ${fmtAmt(tr.amount)} to ${toM.name}`,
-      upiUrl, upiId: toM.upi || "", amount: tr.amount
+      title: `Pay ${fmtInr(tr.amountInINR)} to ${toM.name}`,
+      upiUrl, upiId: toM.upi || "", amount: tr.amountInINR
     });
     sentCount++;
   });
@@ -1354,33 +2744,33 @@ $("tripCompleteBtn").addEventListener("click", () => {
     ts: Date.now(), actor: meName, type: "COMPLETE",
     text: `${meName} ne Trip Complete mark kiya (${sentCount} payment alerts bheje gaye).`
   });
-  showToast(`Trip Complete! ${sentCount} pending dosto ko payment notification bhej diya.`);
+  showToast(`Trip Complete! ${sentCount} pending dosto ko alert gaya.`, "ok");
 });
 
-window.sendReminder = function(fromId, toId, amount) {
+function sendReminder(fromId, toId, amountInINR) {
   const members = currentTrip.members || {};
   const fromM = members[fromId], toM = members[toId];
   if (!fromM || !fromM.active) { showToast("Yeh dost trip se leave kar chuka hai."); return; }
-  const upiUrl = buildUpiUrl(toM.upi, toM.name, amount, currentTrip.name);
-  const body = `Payment Reminder: ${toM.name} ko ${fmtAmt(amount)} dena baaki hai.${toM.upi ? ` UPI: ${toM.upi}` : ""}`;
+  const upiUrl = buildUpiUrl(toM.upi, toM.name, amountInINR, currentTrip.name);
+  const body = `Payment Reminder: ${toM.name} ko ${fmtInr(amountInINR)} (≈ ${fmtFromInr(amountInINR, "NPR", currentTrip)}) dena baaki hai.${toM.upi ? ` UPI: ${toM.upi}` : ""}`;
   pushAlert(activeCode, fromId, "REMINDER", body, currentMemberId, {
-    title: `Reminder: Pay ${fmtAmt(amount)}`,
-    upiUrl, upiId: toM.upi || "", amount
+    title: `Reminder: Pay ${fmtInr(amountInINR)}`,
+    upiUrl, upiId: toM.upi || "", amount: amountInINR
   });
-  showToast(`${fromM.name} ko payment reminder bhej diya!`);
-};
+  showToast(`${fromM.name} ko payment reminder bhej diya!`, "ok");
+}
 
-window.toggleSettlementPaid = function(key, makePaid, fromName, toName, amt) {
+function toggleSettlementPaid(key, makePaid, fromName, toName, amtInr) {
   const meName = (currentTrip.members[currentMemberId] || {}).name || "User";
   const ref = db.collection("trips").doc(activeCode);
   ref.update({ [`paidSettlements.${key}`]: makePaid });
   ref.collection("history").doc(uid("h")).set({
     ts: Date.now(), actor: meName, type: "SETTLE",
-    text: `${meName} ne ${fromName} -> ${toName} (${fmtAmt(amt)}) ko ${makePaid ? "PAID" : "UNPAID"} mark kiya.`
+    text: `${meName} ne ${fromName} -> ${toName} (${fmtInr(amtInr)}) ko ${makePaid ? "PAID" : "UNPAID"} mark kiya.`
   });
-};
+}
 
-// Member Management & Smart Mutual Delete + Vault Archive
+// Member Management
 $("openAddMemberBtn").addEventListener("click", () => {
   editingMemberId = null;
   $("memberModalTitle").textContent = "Naya Dost Jodo";
@@ -1389,7 +2779,7 @@ $("openAddMemberBtn").addEventListener("click", () => {
   openModal("memberModal");
 });
 
-window.openEditMember = function(id) {
+function openEditMember(id) {
   const m = currentTrip.members[id];
   if (!m) return;
   editingMemberId = id;
@@ -1397,12 +2787,12 @@ window.openEditMember = function(id) {
   $("memNameInput").value = m.name || "";
   $("memUpiInput").value = m.upi || "";
   openModal("memberModal");
-};
+}
 
 $("saveMemberBtn").addEventListener("click", () => {
   const name = $("memNameInput").value.trim();
   const upi = $("memUpiInput").value.trim();
-  if (!name) { showToast("Naam likho."); return; }
+  if (!name) { showToast("Naam likho.", "err"); return; }
   const ref = db.collection("trips").doc(activeCode);
   const meName = (currentTrip.members[currentMemberId] || {}).name || "User";
 
@@ -1421,10 +2811,10 @@ $("saveMemberBtn").addEventListener("click", () => {
     });
   }
   closeModal("memberModal");
-  showToast("Member save ho gaya!");
+  showToast("Member save ho gaya!", "ok");
 });
 
-window.reactivateMember = function(id) {
+function reactivateMember(id) {
   const m = currentTrip.members[id];
   if (!m) return;
   const meName = (currentTrip.members[currentMemberId] || {}).name || "User";
@@ -1432,41 +2822,95 @@ window.reactivateMember = function(id) {
   ref.update({ [`members.${id}.active`]: true });
   ref.collection("history").doc(uid("h")).set({
     ts: Date.now(), actor: meName, type: "REJOIN",
-    text: `${meName} ne ${m.name} ko dubara active/re-add kar diya.`
+    text: `${meName} ne ${m.name} ko dubara active kar diya.`
   });
-  showToast(`${m.name} wapas active ho gaya! Ab wo Room Code se join kar sakta hai.`);
-};
+  showToast(`${m.name} wapas active ho gaya!`, "ok");
+}
 
+// Batch Subcollection Deletion Helper (handles >500 docs safely!)
+async function deleteCollectionBatch(colRef) {
+  let snap = await colRef.limit(400).get();
+  while (!snap.empty) {
+    const batch = db.batch();
+    snap.docs.forEach(doc => batch.delete(doc.ref));
+    await batch.commit();
+    if (snap.size < 400) break;
+    snap = await colRef.limit(400).get();
+  }
+}
+
+async function hardWipeTripEverywhere(code, alsoWipeVault = true) {
+  const ref = db.collection("trips").doc(code);
+  for (const name of SUBCOLS_TO_WIPE) {
+    try { await deleteCollectionBatch(ref.collection(name)); } catch {}
+  }
+  await ref.delete();
+  if (alsoWipeVault) {
+    try {
+      const vRef = db.collection("deleted_vault").doc(code);
+      const vSnap = await vRef.get();
+      if (vSnap.exists) await vRef.delete();
+    } catch {}
+  }
+  removeTripLocally(code);
+}
+
+// Smart Mutual Delete + Vault Archive (checks LIVE server active count)
 $("deleteMyTripBtn").addEventListener("click", async () => {
   if (!currentTrip) return;
-  const members = currentTrip.members || {};
-  const activeOthers = Object.values(members).filter(m => m.active && m.id !== currentMemberId);
-  const me = members[currentMemberId] || { name: "User" };
-
-  const warnMsg = activeOthers.length > 0
-    ? `Kya tum "${currentTrip.name}" apne phone se delete karna chahte ho? Baaki ${activeOthers.length} dosto ke phone mein trip chalta rahega aur tum baad mein rejoin bhi kar sakte ho.`
-    : `Tum aakhiri active member ho! Delete karte hi yeh trip sabhi jagah se poori tarah hat jayega (sirf Support Recovery Vault mein backup rahega). Confirm karo?`;
-
-  if (!confirm(warnMsg)) return;
+  if (!navigator.onLine) {
+    showToast("Trip delete karne ke liye internet ON hona zaroori hai.", "err");
+    return;
+  }
 
   const code = activeCode;
   const ref = db.collection("trips").doc(code);
+  let liveTrip = currentTrip;
+  try {
+    const freshSnap = await withTimeout(ref.get({ source: "server" }), 6000);
+    if (!freshSnap.exists) {
+      removeTripLocally(code);
+      showToast("Yeh trip pehle hi delete ho chuka hai.");
+      showHome();
+      return;
+    }
+    liveTrip = freshSnap.data() || currentTrip;
+  } catch {
+    showToast("Server se status check nahi hua. Net check karo.", "err");
+    return;
+  }
+
+  const members = liveTrip.members || {};
+  const activeOthers = Object.values(members).filter(m => m && m.active && m.id !== currentMemberId);
+  const me = members[currentMemberId] || { name: "User" };
+
+  const ok = await appDialog({
+    title: activeOthers.length > 0 ? "Mere Phone se Delete?" : "Trip Hamesha ke Liye Hatayein?",
+    msg: activeOthers.length > 0
+      ? `"${liveTrip.name}" sirf aapke phone se hatega. Baaki ${activeOthers.length} dosto ke phone mein trip chalta rahega.`
+      : `Aap aakhiri active member ho! Delete karte hi yeh trip live app se hat jayega aur room code "${code}" se koi join nahi kar payega (Admin Recovery Vault mein backup rahega).`,
+    okText: "Delete Karo",
+    okClass: "btn-red"
+  });
+  if (!ok) return;
 
   if (activeOthers.length > 0) {
-    // Only mark THIS user inactive; trip stays live for remaining friends
-    await ref.update({ [`members.${currentMemberId}.active`]: false, [`members.${currentMemberId}.leftAt`]: Date.now() });
-    await ref.collection("history").doc(uid("h")).set({
-      ts: Date.now(), actor: me.name, type: "LEAVE",
-      text: `${me.name} ne apne phone se trip delete/leave kar diya.`
-    });
-    pushAlert(code, null, "LEAVE", `${me.name} ne trip delete/leave kar diya hai (ab inhe notification nahi jayega).`, currentMemberId, {
-      title: `${me.name} ne Trip Leave Kiya`
-    });
-    removeTripLocally(code);
-    showToast("Trip tumhare phone se hat gaya (baaki dosto ke paas safe hai).");
-    showHome();
+    try {
+      await ref.update({ [`members.${currentMemberId}.active`]: false, [`members.${currentMemberId}.leftAt`]: Date.now() });
+      await ref.collection("history").doc(uid("h")).set({
+        ts: Date.now(), actor: me.name, type: "LEAVE",
+        text: `${me.name} ne apne phone se trip delete/leave kar diya.`
+      });
+      pushAlert(code, null, "LEAVE", `${me.name} ne trip delete/leave kar diya hai.`, currentMemberId, {
+        title: `${me.name} ne Trip Leave Kiya`
+      });
+      removeTripLocally(code);
+      showToast("Trip aapke phone se hat gaya.");
+      showHome();
+    } catch (e) {
+      showToast("Delete error: " + e.message, "err");
+    }
   } else {
-    // Last active member deleting -> Move full snapshot to Hidden Support Vault & wipe live trip
     try {
       const archivedMembers = JSON.parse(JSON.stringify(members));
       if (archivedMembers[currentMemberId]) archivedMembers[currentMemberId].active = false;
@@ -1475,49 +2919,47 @@ $("deleteMyTripBtn").addEventListener("click", async () => {
         ref.collection("history").get()
       ]);
       const vaultDoc = {
-        code,
-        name: currentTrip.name,
-        deletedAt: Date.now(),
-        deletedBy: me.name,
-        trip: { ...currentTrip, members: archivedMembers },
+        code, name: liveTrip.name, deletedAt: Date.now(), deletedBy: me.name,
+        trip: { ...liveTrip, deleted: true, status: "deleted", members: archivedMembers },
         expenses: expSnap.docs.map(d => ({ id: d.id, ...d.data() })),
         history: [
           ...histSnap.docs.map(d => ({ id: d.id, ...d.data() })),
-          { id: uid("h"), ts: Date.now(), actor: me.name, type: "ARCHIVE", text: `Sabhi dosto dwara delete karne par trip Support Vault mein archive hua.` }
+          { id: uid("h"), ts: Date.now(), actor: me.name, type: "ARCHIVE", text: "Sabhi dosto dwara delete hone par room band hua aur Admin Vault mein archive hua." }
         ]
       };
       await db.collection("deleted_vault").doc(code).set(vaultDoc);
+      await ref.update({ deleted: true, status: "deleted" }).catch(() => {});
+      await hardWipeTripEverywhere(code, false);
 
-      // Wipe live subcollections & live trip doc
-      const batch = db.batch();
-      expSnap.docs.forEach(d => batch.delete(d.ref));
-      histSnap.docs.forEach(d => batch.delete(d.ref));
-      const alSnap = await ref.collection("alerts").get();
-      alSnap.docs.forEach(d => batch.delete(d.ref));
-      batch.delete(ref);
-      await batch.commit();
-
-      removeTripLocally(code);
-      showToast("Trip poori tarah delete ho gaya!");
+      showToast("Trip poori tarah delete ho gaya! Room code ab band hai.", "ok");
       showHome();
     } catch (e) {
-      showToast("Permanent delete ke liye internet ON hona zaroori hai.");
+      showToast("Permanent delete error: " + e.message, "err");
     }
   }
 });
 
-// Share WhatsApp Summary & Copy Helpers
+// Share WhatsApp Summary & Copy
 $("shareSummaryBtn").addEventListener("click", () => {
   if (!currentTrip) return;
   const fin = calculateFinances();
   const members = currentTrip.members || {};
-  let lines = [`*TripHisab — ${currentTrip.name}*`, `Total Kharch: ${fmtAmt(fin.total)}`, ``, `*Final Hisab:*`];
+  const rate = getTripRate(currentTrip);
+  const lines = [
+    `*TripHisab — ${currentTrip.name}*`,
+    `Total Kharch: ${fmtInr(fin.totalInr)} (≈ ${fmtFromInr(fin.totalInr, "NPR", currentTrip)} @ 1₹=${rate}रू)`,
+    ``,
+    `*Final Hisab (${billCurrency}):*`
+  ];
   if (fin.transfers.length) {
     fin.transfers.forEach(tr => {
-      const f = (members[tr.fromId]||{}).name || "?";
-      const t = (members[tr.toId]||{}).name || "?";
-      const upi = (members[tr.toId]||{}).upi || "";
-      lines.push(`• ${f} -> ${t}: ${fmtAmt(tr.amount)}${upi ? ` (UPI: ${upi})` : ""}`);
+      const f = (members[tr.fromId] || {}).name || "?";
+      const t = (members[tr.toId] || {}).name || "?";
+      const upi = (members[tr.toId] || {}).upi || "";
+      const extra = billCurrency === "NPR"
+        ? `${fmtFromInr(tr.amountInINR, "NPR", currentTrip)} [UPI: ${fmtInr(tr.amountInINR)}]`
+        : `${fmtInr(tr.amountInINR)}`;
+      lines.push(`• ${f} -> ${t}: ${extra}${upi ? ` (UPI: ${upi})` : ""}`);
     });
   } else {
     lines.push("Sab barabar hai!");
@@ -1525,13 +2967,19 @@ $("shareSummaryBtn").addEventListener("click", () => {
   window.open("https://wa.me/?text=" + encodeURIComponent(lines.join("\n")), "_blank");
 });
 
-window.copyText = function(txt, msg) {
-  navigator.clipboard?.writeText(txt).then(() => showToast(msg)).catch(() => prompt("Copy karo:", txt));
-};
-$("copyCodeBtn").addEventListener("click", () => {
-  if (currentTrip) window.copyText(currentTrip.code, `Room Code "${currentTrip.code}" copy ho gaya!`);
+function copyText(txt, msg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast(msg, "ok")).catch(() => {
+      appDialog({ title: "Copy Karein", msg: txt, okText: "Done", cancelText: "Close" });
+    });
+  } else {
+    appDialog({ title: "Copy Karein", msg: txt, okText: "Done", cancelText: "Close" });
+  }
+}
+
+$("tripCodePill").addEventListener("click", () => {
+  if (currentTrip) copyText(currentTrip.code, `Room Code "${currentTrip.code}" copy ho gaya!`);
 });
-$("catFilter").addEventListener("change", renderTripAll);
 $("homeNavBtn").addEventListener("click", showHome);
 $("supportBtn").addEventListener("click", () => openModal("supportModal"));
 
@@ -1546,147 +2994,339 @@ $("notifBtn").addEventListener("click", () => {
 });
 
 $("enableNotifBtn").addEventListener("click", async () => {
-  if (!("Notification" in window)) { showToast("Is browser mein device popup supported nahi — in-app alerts chalte rahenge."); return; }
+  if (!("Notification" in window)) {
+    showToast("Browser popup supported nahi — in-app alerts chalte rahenge.");
+    return;
+  }
   const res = await Notification.requestPermission();
-  showToast(res === "granted" ? "Device Notifications ON ho gaye!" : "Notification permission deny hui.");
+  showToast(res === "granted" ? "Device Notifications ON ho gaye!" : "Permission deny hui.", res === "granted" ? "ok" : "err");
 });
 
-// Secret Admin Panel (5 Taps on Brand Logo)
-$("brandTap").addEventListener("click", () => {
+// ========================
+// ADMIN PANEL (5 TAPS ON LOGO + SUPPORT MENU BUTTON)
+// ========================
+function openAdminPrompt() {
+  $("adminPinInput").value = "";
+  $("adminPinErr").classList.add("hidden");
+  $("adminPinBox").classList.remove("hidden");
+  $("adminBody").classList.add("hidden");
+  openModal("adminModal");
+  setTimeout(() => $("adminPinInput").focus(), 120);
+}
+
+function handleSecretAdminTap() {
   brandTapCount++;
   clearTimeout(brandTapTimer);
-  brandTapTimer = setTimeout(() => { brandTapCount = 0; }, 1600);
+  brandTapTimer = setTimeout(() => { brandTapCount = 0; }, 2500);
   if (brandTapCount >= 5) {
     brandTapCount = 0;
-    $("adminPinInput").value = "";
-    $("adminPinBox").classList.remove("hidden");
-    $("adminBody").classList.add("hidden");
-    openModal("adminModal");
+    if (navigator.vibrate) try { navigator.vibrate(40); } catch {}
+    openAdminPrompt();
   }
+}
+$("brandTap").addEventListener("click", handleSecretAdminTap);
+$("lockLogoTap").addEventListener("click", handleSecretAdminTap);
+$("openAdminFromSupportBtn").addEventListener("click", () => {
+  closeModal("supportModal");
+  openAdminPrompt();
+});
+
+document.querySelectorAll(".seg-tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    const target = tab.dataset.atab;
+    document.querySelectorAll(".seg-tab").forEach(t => t.classList.toggle("active", t.dataset.atab === target));
+    $("adminTabTrips").classList.toggle("hidden", target !== "trips");
+    $("adminTabVault").classList.toggle("hidden", target !== "vault");
+    $("adminTabSettings").classList.toggle("hidden", target !== "settings");
+    if (target === "trips") loadAdminAllTrips();
+    if (target === "vault") loadRecoveryVault();
+  });
 });
 
 $("adminUnlockBtn").addEventListener("click", async () => {
-  await loadAppConfig();
-  if ($("adminPinInput").value.trim() === String(appConfig.masterPin)) {
+  const entered = $("adminPinInput").value.trim();
+  const err = $("adminPinErr");
+  err.classList.add("hidden");
+  if (!entered) { err.textContent = "Master PIN daalo."; err.classList.remove("hidden"); return; }
+
+  $("adminUnlockBtn").disabled = true;
+  $("adminUnlockBtn").textContent = "Checking...";
+  await loadAppConfig(true);
+  $("adminUnlockBtn").disabled = false;
+  $("adminUnlockBtn").textContent = "Admin Unlock";
+
+  if (entered === String(appConfig.masterPin).trim()) {
     $("adminPinBox").classList.add("hidden");
     $("adminBody").classList.remove("hidden");
     $("cfgDailyPwd").value = appConfig.dailyPassword || "1234";
     $("cfgMasterPin").value = appConfig.masterPin || "9999";
+    $("cfgDefaultRate").value = safeRate(appConfig.defaultNprRate).toFixed(2);
     $("cfgSupportUrl").value = appConfig.supportUrl || "https://wa.me/";
-    loadRecoveryVault();
+    document.querySelector('.seg-tab[data-atab="trips"]').click();
   } else {
-    showToast("Galat Master PIN!");
+    err.textContent = "Galat Master PIN!";
+    err.classList.remove("hidden");
   }
 });
+$("adminPinInput").addEventListener("keydown", e => { if (e.key === "Enter") $("adminUnlockBtn").click(); });
 
 $("saveAdminCfgBtn").addEventListener("click", async () => {
   const dailyPassword = $("cfgDailyPwd").value.trim() || "1234";
   const masterPin = $("cfgMasterPin").value.trim() || "9999";
+  const defaultNprRate = safeRate($("cfgDefaultRate").value);
   const supportUrl = $("cfgSupportUrl").value.trim() || "https://wa.me/";
   try {
-    await db.collection("app_config").doc("security").set({ dailyPassword, masterPin, supportUrl }, { merge: true });
-    appConfig = { dailyPassword, masterPin, supportUrl };
+    await db.collection("app_config").doc("security").set({ dailyPassword, masterPin, defaultNprRate, supportUrl }, { merge: true });
+    appConfig = { dailyPassword, masterPin, defaultNprRate, supportUrl };
+    localStorage.setItem("th_cached_cfg", JSON.stringify(appConfig));
     localStorage.setItem("th_daily_unlock", JSON.stringify({ date: todayStr(), pwd: dailyPassword }));
-    showToast("Admin Settings update ho gayi!");
+    $("supportContactLink").href = supportUrl;
+    showToast("Admin Settings save ho gayi!", "ok");
   } catch (e) {
-    showToast("Save error: " + e.message);
+    showToast("Save error: " + e.message, "err");
   }
 });
 
-async function loadRecoveryVault() {
-  $("vaultList").innerHTML = `<div class="sub">Loading deleted trips...</div>`;
+$("adminLockAppBtn").addEventListener("click", () => {
+  closeModal("adminModal");
+  clearUnlockSession();
+  lockScreen("");
+});
+
+// Admin: Load ALL Live Trips
+async function loadAdminAllTrips() {
+  const el = $("adminAllTripsList");
+  el.innerHTML = `<div class="sub">Saare trips load ho rahe hain...</div>`;
   try {
-    const snap = await db.collection("deleted_vault").orderBy("deletedAt", "desc").get();
-    if (snap.empty) {
-      $("vaultList").innerHTML = `<div class="sub">Recovery Vault abhi khaali hai.</div>`;
-      return;
-    }
-    $("vaultList").innerHTML = snap.docs.map(d => {
-      const v = d.data();
+    const snap = await withTimeout(
+      navigator.onLine ? db.collection("trips").get({ source: "server" }) : db.collection("trips").get(),
+      8000
+    );
+    adminAllTripsCache = snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) }));
+    adminAllTripsCache.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    renderAdminAllTrips();
+  } catch (e) {
+    el.innerHTML = `<div class="empty-box">Load error: ${esc(e.message)} (Internet / Firestore rules check karo).</div>`;
+  }
+}
+
+function renderAdminAllTrips() {
+  const q = ($("adminTripSearch").value || "").trim().toLowerCase();
+  const list = q
+    ? adminAllTripsCache.filter(t => String(t.name || "").toLowerCase().includes(q) || String(t.code || t.id).toLowerCase().includes(q))
+    : adminAllTripsCache;
+  $("adminTripsCount").textContent = `Total Live Trips: ${adminAllTripsCache.length}` + (q ? ` (Filtered: ${list.length})` : "");
+  const el = $("adminAllTripsList");
+
+  if (!list.length) { el.innerHTML = `<div class="empty-box">Koi trip nahi mila.</div>`; return; }
+
+  el.innerHTML = list.map(t => {
+    const code = t.code || t.id;
+    const memArr = Object.values(t.members || {});
+    const activeCnt = memArr.filter(m => m && m.active).length;
+    const isDel = isTripMarkedDeleted(t);
+    const badge = isDel
+      ? `<span class="pill red">Deleted/Inactive</span>`
+      : (t.completed ? `<span class="pill amber">Completed</span>` : `<span class="pill green">Active</span>`);
+    return `
+      <div class="item">
+        <div class="item-top">
+          <div style="min-width:0;">
+            <div class="item-title">${esc(t.name || "Untitled")} ${badge}</div>
+            <div class="item-meta">Code: <b>${esc(code)}</b> · Members: ${activeCnt}/${memArr.length} · ${fmtTime(t.createdAt)}</div>
+          </div>
+        </div>
+        <div class="item-actions">
+          <button class="btn-blue btn-sm" data-adm-sum="${esc(code)}" type="button">Copy Summary</button>
+          <button class="btn-red btn-sm" data-adm-del="${esc(code)}" data-adm-name="${esc(t.name || code)}" type="button">Delete Forever</button>
+        </div>
+      </div>`;
+  }).join("");
+
+  el.querySelectorAll("[data-adm-sum]").forEach(b => b.addEventListener("click", () => copyLiveTripSummary(b.dataset.admSum)));
+  el.querySelectorAll("[data-adm-del]").forEach(b => b.addEventListener("click", () => adminPermanentDeleteTrip(b.dataset.admDel, b.dataset.admName)));
+}
+$("adminTripSearch").addEventListener("input", renderAdminAllTrips);
+$("refreshAllTripsBtn").addEventListener("click", loadAdminAllTrips);
+
+async function copyLiveTripSummary(code) {
+  try {
+    const tRef = db.collection("trips").doc(code);
+    const [tSnap, eSnap] = await Promise.all([tRef.get(), tRef.collection("expenses").get()]);
+    if (!tSnap.exists) { showToast("Trip nahi mila.", "err"); return; }
+    const trip = tSnap.data() || {};
+    const mems = trip.members || {};
+    let totalInr = 0;
+    const lines = [`*Trip Summary: ${trip.name} (${code})*`];
+    eSnap.docs.forEach(d => {
+      const e = d.data();
+      const inr = getExpInr(e);
+      totalInr += inr;
+      const payer = (mems[e.paidBy] && mems[e.paidBy].name) || "?";
+      const cur = e.currency === "NPR" ? "NPR" : "INR";
+      lines.push(`• ${e.title}: ${fmtCur(e.amount, cur)}${cur === "NPR" ? ` (≈ ${fmtInr(inr)})` : ""} — ${payer}`);
+    });
+    lines.push(`*Total:* ${fmtInr(totalInr)} (≈ ${fmtFromInr(totalInr, "NPR", trip)})`);
+    copyText(lines.join("\n"), "Trip summary copy ho gaya!");
+  } catch (e) {
+    showToast("Summary error: " + e.message, "err");
+  }
+}
+
+async function adminPermanentDeleteTrip(code, name) {
+  if (!navigator.onLine) { showToast("Permanent delete ke liye internet zaroori hai.", "err"); return; }
+  const typed = await appDialog({
+    title: "Delete Forever (Sabhi Jagah Se)",
+    msg: `"${name}" (${code}) ko Firestore, sabhi subcollections, Vault aur sabhi phones se hamesha ke liye delete karne ke liye neeche "${code}" type karo:`,
+    okText: "Delete Forever",
+    okClass: "btn-red",
+    inputMode: true,
+    placeholder: code
+  });
+  if (typed === null) return;
+  if (typed.trim().toUpperCase() !== String(code).trim().toUpperCase()) {
+    showToast("Code match nahi hua — delete cancel.", "err");
+    return;
+  }
+
+  try {
+    await db.collection("trips").doc(code).update({ deleted: true, status: "deleted" }).catch(() => {});
+    await hardWipeTripEverywhere(code, true);
+    if (activeCode === code) showHome();
+    showToast(`"${code}" sabhi jagah se permanently delete ho gaya!`, "ok");
+    loadAdminAllTrips();
+    loadRecoveryVault();
+  } catch (e) {
+    showToast("Delete error: " + e.message, "err");
+  }
+}
+
+// Admin: Recovery Vault
+async function loadRecoveryVault() {
+  const el = $("vaultList");
+  el.innerHTML = `<div class="sub">Vault load ho raha hai...</div>`;
+  try {
+    const snap = await withTimeout(
+      navigator.onLine ? db.collection("deleted_vault").get({ source: "server" }) : db.collection("deleted_vault").get(),
+      8000
+    );
+    if (snap.empty) { el.innerHTML = `<div class="empty-box">Recovery Vault abhi khaali hai.</div>`; return; }
+    const docs = snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) }));
+    docs.sort((a, b) => (b.deletedAt || 0) - (a.deletedAt || 0));
+
+    el.innerHTML = docs.map(v => {
+      const code = v.code || v.id;
       return `
         <div class="item">
-          <div class="item-title">${esc(v.name)} <span class="pill blue">${esc(v.code)}</span></div>
-          <div class="item-meta">Deleted: ${fmtTime(v.deletedAt)} · Expenses: ${(v.expenses||[]).length}</div>
+          <div class="item-title">${esc(v.name || code)} <span class="pill blue">${esc(code)}</span></div>
+          <div class="item-meta">Deleted: ${fmtTime(v.deletedAt)} · By: ${esc(v.deletedBy || "?")} · Expenses: ${(v.expenses || []).length}</div>
           <div class="item-actions">
-            <button class="btn-green btn-sm" onclick="restoreFromVault('${esc(v.code)}')" type="button">1-Click Restore</button>
-            <button class="btn-blue btn-sm" onclick="copyVaultSummary('${esc(v.code)}')" type="button">Copy Summary</button>
-            <button class="btn-red btn-sm" onclick="wipeFromVault('${esc(v.code)}')" type="button">Permanent Wipe</button>
+            <button class="btn-green btn-sm" data-v-res="${esc(code)}" type="button">Restore</button>
+            <button class="btn-blue btn-sm" data-v-copy="${esc(code)}" type="button">Copy Summary</button>
+            <button class="btn-red btn-sm" data-v-wipe="${esc(code)}" type="button">Delete Forever</button>
           </div>
         </div>`;
     }).join("");
+
+    el.querySelectorAll("[data-v-res]").forEach(b => b.addEventListener("click", () => restoreFromVault(b.dataset.vRes)));
+    el.querySelectorAll("[data-v-copy]").forEach(b => b.addEventListener("click", () => copyVaultSummary(b.dataset.vCopy)));
+    el.querySelectorAll("[data-v-wipe]").forEach(b => b.addEventListener("click", () => wipeFromVault(b.dataset.vWipe)));
   } catch (e) {
-    $("vaultList").innerHTML = `<div class="sub">Vault load error (Internet check karo).</div>`;
+    el.innerHTML = `<div class="empty-box">Vault load error: ${esc(e.message)}</div>`;
   }
 }
 $("refreshVaultBtn").addEventListener("click", loadRecoveryVault);
 
-window.restoreFromVault = async function(code) {
+async function restoreFromVault(code) {
   try {
     const vRef = db.collection("deleted_vault").doc(code);
     const snap = await vRef.get();
     if (!snap.exists) return;
     const v = snap.data();
 
-    // Reactivate all members so everyone can rejoin using old Room Code
-    const restoredTrip = JSON.parse(JSON.stringify(v.trip));
-    Object.values(restoredTrip.members || {}).forEach(m => { m.active = true; });
+    const restoredTrip = JSON.parse(JSON.stringify(v.trip || {}));
+    restoredTrip.deleted = false;
+    restoredTrip.status = "active";
+    Object.values(restoredTrip.members || {}).forEach(m => { if (m) m.active = true; });
 
     const tRef = db.collection("trips").doc(code);
     await tRef.set(restoredTrip);
 
-    const batch = db.batch();
-    (v.expenses || []).forEach(e => {
-      const { id, ...data } = e;
-      batch.set(tRef.collection("expenses").doc(id || uid("e")), data);
+    const allOps = [
+      ...(v.expenses || []).map(e => ({ col: "expenses", item: e })),
+      ...(v.history || []).map(h => ({ col: "history", item: h }))
+    ];
+    for (let i = 0; i < allOps.length; i += 380) {
+      const batch = db.batch();
+      allOps.slice(i, i + 380).forEach(op => {
+        const { id, ...data } = op.item;
+        batch.set(tRef.collection(op.col).doc(id || uid("r")), data);
+      });
+      await batch.commit();
+    }
+    await tRef.collection("history").doc(uid("h")).set({
+      ts: Date.now(), actor: "Admin", type: "RESTORE",
+      text: `Admin ne trip "${v.name}" ko Vault se restore kar diya.`
     });
-    (v.history || []).forEach(h => {
-      const { id, ...data } = h;
-      batch.set(tRef.collection("history").doc(id || uid("h")), data);
-    });
-    batch.set(tRef.collection("history").doc(uid("h")), {
-      ts: Date.now(), actor: "Support Admin", type: "RESTORE",
-      text: `Support ne trip "${v.name}" ko Recovery Vault se restore kar diya.`
-    });
-    batch.delete(vRef);
-    await batch.commit();
+    await vRef.delete();
 
-    showToast(`Restored! Ab dost wapas "${code}" se join kar sakte hain.`);
+    showToast(`Restored! Ab "${code}" se join kar sakte hain.`, "ok");
     loadRecoveryVault();
+    loadAdminAllTrips();
   } catch (e) {
-    showToast("Restore error: " + e.message);
+    showToast("Restore error: " + e.message, "err");
   }
-};
+}
 
-window.copyVaultSummary = async function(code) {
-  const snap = await db.collection("deleted_vault").doc(code).get();
-  if (!snap.exists) return;
-  const v = snap.data();
-  const mems = (v.trip && v.trip.members) || {};
-  let total = 0;
-  const lines = [`*Recovered Trip Summary: ${v.name} (${v.code})*`];
-  (v.expenses || []).forEach(e => {
-    total += Number(e.amount) || 0;
-    const payer = (mems[e.paidBy] && mems[e.paidBy].name) || "?";
-    lines.push(`• ${e.title}: ${fmtAmt(e.amount)} (Paid by ${payer})`);
+async function copyVaultSummary(code) {
+  try {
+    const snap = await db.collection("deleted_vault").doc(code).get();
+    if (!snap.exists) return;
+    const v = snap.data();
+    const mems = (v.trip && v.trip.members) || {};
+    let totalInr = 0;
+    const lines = [`*Recovered Trip: ${v.name} (${code})*`];
+    (v.expenses || []).forEach(e => {
+      const inr = getExpInr(e);
+      totalInr += inr;
+      const cur = e.currency === "NPR" ? "NPR" : "INR";
+      const payer = (mems[e.paidBy] && mems[e.paidBy].name) || "?";
+      lines.push(`• ${e.title}: ${fmtCur(e.amount, cur)}${cur === "NPR" ? ` (≈ ${fmtInr(inr)})` : ""} — ${payer}`);
+    });
+    lines.push(`*Total:* ${fmtInr(totalInr)} (≈ ${fmtFromInr(totalInr, "NPR", v.trip)})`);
+    copyText(lines.join("\n"), "Recovered summary copy ho gaya!");
+  } catch (e) {
+    showToast("Error: " + e.message, "err");
+  }
+}
+
+async function wipeFromVault(code) {
+  const ok = await appDialog({
+    title: "Vault se Permanent Wipe?",
+    msg: `"${code}" ko Vault aur live database dono se hamesha ke liye delete kar dein?`,
+    okText: "Wipe Forever",
+    okClass: "btn-red"
   });
-  lines.push(`*Total Kharch:* ${fmtAmt(total)}`);
-  window.copyText(lines.join("\n"), "Recovered summary copy ho gaya!");
-};
-
-window.wipeFromVault = async function(code) {
-  if (!confirm(`"${code}" ko Vault se bhi hamesha ke liye mita dein?`)) return;
-  await db.collection("deleted_vault").doc(code).delete();
-  showToast("Permanently wiped!");
-  loadRecoveryVault();
-};
+  if (!ok) return;
+  try {
+    await hardWipeTripEverywhere(code, true);
+    showToast("Permanently wiped!", "ok");
+    loadRecoveryVault();
+    loadAdminAllTrips();
+  } catch (e) {
+    showToast("Wipe error: " + e.message, "err");
+  }
+}
 
 // Boot App
 (async function init() {
-  await loadAppConfig();
+  hydrateCachedConfig();
   if (isUnlockedToday()) {
     showHome();
+    verifyDailyPassOnline();
   } else {
     lockScreen("");
+    loadAppConfig(true);
   }
 })();
 </script>
